@@ -19,13 +19,13 @@ class WorkoutAddView extends StatelessWidget {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
         title: Text(
           "Create Workout",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: AppPalette.onBar),
         ),
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
         actions: [
           Padding(
@@ -35,7 +35,7 @@ class WorkoutAddView extends StatelessWidget {
               width: 160.w,
               child: ElevatedButton(
                 onPressed: () => Get.toNamed(RouteName.viewworkout),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
                 child: Text(
                   "View Workouts",
                   style: TextStyle(fontSize: 15.sp, color: AppPalette.primary),

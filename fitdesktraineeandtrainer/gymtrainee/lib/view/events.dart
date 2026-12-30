@@ -90,7 +90,7 @@ class _EventCard extends StatelessWidget {
               width: 56,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.07),
+                color: AppPalette.tint(0.07),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppPalette.border),
               ),
@@ -119,7 +119,7 @@ class _EventCard extends StatelessWidget {
                       style: appText(11.5, color: AppPalette.textSecondary)),
                   if (e.description != null) ...[
                     const SizedBox(height: 8),
-                    Text(e.description!, style: appText(12.5, color: Colors.white70)),
+                    Text(e.description!, style: appText(12.5, color: AppPalette.onHeaderMuted)),
                   ],
                 ],
               ),

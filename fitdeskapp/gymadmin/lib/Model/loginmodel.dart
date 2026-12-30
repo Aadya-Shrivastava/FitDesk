@@ -1,3 +1,5 @@
+import 'parse_utils.dart';
+
 class loginmodel {
   bool? success;
   String? message;
@@ -76,13 +78,13 @@ class User {
       this.isActive});
 
   User.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    name = json['name'];
-    email = json['email'];
-    type = json['type'];
-    phoneNumber = json['phone_number'];
-    profile = json['profile'];
-    isActive = json['is_active'];
+    id = asInt(json['id']);
+    name = asStr(json['name']);
+    email = asStr(json['email']);
+    type = asStr(json['type']);
+    phoneNumber = asStr(json['phone_number']);
+    profile = asStr(json['profile']);
+    isActive = asBool(json['is_active']) == null ? null : (asBool(json['is_active'])! ? 1 : 0);
   }
 
   Map<String, dynamic> toJson() {

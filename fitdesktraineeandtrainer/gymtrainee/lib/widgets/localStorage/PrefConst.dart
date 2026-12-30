@@ -10,7 +10,8 @@ class PrefConst {
   static String login = "login";
   static String userJson = "userJson"; // raw user map from login / profile
   static String traineeJson = "traineeJson"; // raw trainee details map
-  static String seenNotifications = "seenNotifications"; // ids already viewed
+  // Set when the push token could not be deleted at logout (offline).
+  static String pushDeletePending = "pushDeletePending";
   static String attendanceDate = "attendanceDate";
 static String checkedInTime = "checkedInTime";
 static String checkedOutTime = "checkedOutTime";

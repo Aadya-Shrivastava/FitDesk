@@ -15,17 +15,17 @@ class WorkoutViewPage extends GetView<Viewworkoutcontroller> {
       appBar: AppBar(
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios, color: AppPalette.onBar),
           onPressed: () => Get.back(),
         ),
         elevation: 0,
-        backgroundColor: AppPalette.primary,
-        surfaceTintColor: Colors.white,
-        title: const Text(
+        backgroundColor: AppPalette.bar,
+        surfaceTintColor: AppPalette.onBar,
+        title: Text(
           "Workouts",
-          style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white),
+          style: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.onBar),
         ),
-        iconTheme: const IconThemeData(color: AppPalette.secondary),
+        iconTheme: IconThemeData(color: AppPalette.secondary),
         actions: [
           Obx(() {
             return IconButton(
@@ -36,7 +36,7 @@ class WorkoutViewPage extends GetView<Viewworkoutcontroller> {
           }),
           const SizedBox(width: 6),
         ],
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, color: AppPalette.border),
         ),
@@ -113,7 +113,7 @@ class WorkoutViewPage extends GetView<Viewworkoutcontroller> {
                               color: AppPalette.secondary.withOpacity(0.08),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Icon(Icons.fitness_center_outlined, color: AppPalette.secondary),
+                            child: Icon(Icons.fitness_center_outlined, color: AppPalette.secondary),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -124,12 +124,12 @@ class WorkoutViewPage extends GetView<Viewworkoutcontroller> {
                                   a?.title ?? "Assigned",
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary),
+                                  style: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   "${a?.type ?? "Type"} • ${w.startDate ?? "-"} → ${w.endDate ?? "-"}",
-                                  style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700),
+                                  style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 6),
                                 Row(
@@ -176,7 +176,7 @@ class WorkoutViewPage extends GetView<Viewworkoutcontroller> {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppPalette.border),
       ),
-      child: Text("$k: $v", style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppPalette.textSecondary)),
+      child: Text("$k: $v", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppPalette.textSecondary)),
     );
   }
 }
@@ -195,7 +195,7 @@ class _EmptyState extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppPalette.border),
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.fitness_center_outlined, size: 46, color: AppPalette.textSecondary),
@@ -233,7 +233,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 10),
             const Text("Failed to load", style: TextStyle(fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppPalette.textSecondary)),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppPalette.textSecondary)),
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: onRetry,

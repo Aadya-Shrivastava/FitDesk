@@ -61,7 +61,7 @@ class Login extends StatelessWidget {
                           _buildTextField(
                             controller.userNameController,
                             'Enter your registered Email-id',
-                            Icons.phone,
+                            Icons.mail_outline,
                             keyboardType: TextInputType.emailAddress,
                           
                           ),
@@ -102,7 +102,7 @@ class Login extends StatelessWidget {
                                     snackPosition: SnackPosition.BOTTOM,
                                   );
                                 },
-                                child: const Text(
+                                child: Text(
                                   "Forgot Password?",
                                   style: TextStyle(
                                     color: AppPalette.secondary,

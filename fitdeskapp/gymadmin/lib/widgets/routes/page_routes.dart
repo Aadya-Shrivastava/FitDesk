@@ -1,7 +1,4 @@
-
-
-import 'package:get/get_navigation/src/routes/get_route.dart';
-import 'package:get/get_navigation/src/routes/transitions_type.dart';
+import 'package:flutter/widgets.dart';
 import 'package:gymadmin/binding/Addattendencebinding.dart';
 import 'package:gymadmin/binding/Addeventbinding.dart';
 import 'package:gymadmin/binding/Addtraineebinding.dart';
@@ -52,6 +49,30 @@ import 'package:gymadmin/view/viewevent.dart';
 import 'package:gymadmin/view/viewmembership.dart';
 import 'package:gymadmin/view/viewtrainer.dart';
 import 'package:gymadmin/view/viewworkout.dart';
+import 'package:get/get.dart';
+import 'package:gymadmin/Model/adminmodel.dart';
+import 'package:gymadmin/Model/aiplanmodel.dart';
+import 'package:gymadmin/Model/checkinmodel.dart';
+import 'package:gymadmin/Model/staffmodel.dart';
+import 'package:gymadmin/Model/leadmodel.dart';
+import 'package:gymadmin/Model/ownermodel.dart';
+import 'package:gymadmin/controller/checkincontroller.dart';
+import 'package:gymadmin/controller/walletcontroller.dart';
+import 'package:gymadmin/view/broadcasts.dart';
+import 'package:gymadmin/view/leads.dart';
+import 'package:gymadmin/view/member_actions.dart';
+import 'package:gymadmin/view/qr_screens.dart';
+import 'package:gymadmin/view/today.dart';
+import 'package:gymadmin/view/wallet.dart';
+import 'package:gymadmin/view/admin_home.dart';
+import 'package:gymadmin/view/ai_plan_review.dart';
+import 'package:gymadmin/view/ai_plans.dart';
+import 'package:gymadmin/view/checkin.dart';
+import 'package:gymadmin/view/checkin_result.dart';
+import 'package:gymadmin/view/my_members.dart';
+import 'package:gymadmin/view/my_work.dart';
+import 'package:gymadmin/view/progress.dart';
+import 'package:gymadmin/view/trainer_home.dart';
 import 'package:gymadmin/widgets/routes/page_constants.dart';
 
 class AppRoutes {
@@ -210,7 +231,54 @@ class AppRoutes {
       page: () => const NotificationsScreen(),
       transition: Transition.rightToLeft,
     ),
-    // total_proj_screen
+    // Trainer
+    _page(RouteName.trainerHome, () => TrainerHomeView()),
+    _page(RouteName.myMembers,
+        () => MyMembersView(filter: Get.arguments is String ? Get.arguments : '')),
+    _page(RouteName.myMember, () => MyMemberView(m: Get.arguments as StaffMember)),
+    _page(RouteName.memberProgress, () {
+      final m = Get.arguments as StaffMember;
+      return ProgressView(memberId: m.id, name: m.name);
+    }),
+    _page(RouteName.aiPlans,
+        () => AiPlansView(member: Get.arguments is StaffMember ? Get.arguments : null)),
+    _page<dynamic>(RouteName.aiPlanCreate,
+        () => AiPlanCreateView(member: Get.arguments as StaffMember)),
+    _page<dynamic>(RouteName.aiPlanReview, () => AiPlanReviewView(p: Get.arguments as AiPlan)),
+    _page(RouteName.checkin, () => const CheckInView(),
+        binding: BindingsBuilder(() => Get.lazyPut(() => CheckInController()))),
+    _page(RouteName.checkinResult, () => CheckInResultView(r: Get.arguments as CheckInResult)),
+    _page(RouteName.myAttendance, () => const MyAttendanceView()),
+    _page(RouteName.myPay, () => const MyPayView()),
+
+    // Gym owner
+    _page(RouteName.enquiryQr, () => const EnquiryQrView()),
+    _page(RouteName.leads,
+        () => LeadsView(filter: Get.arguments is String ? Get.arguments : '')),
+    _page(RouteName.lead, () => LeadView(id: Get.arguments as int)),
+    _page<dynamic>(RouteName.leadForm,
+        () => LeadFormView(lead: Get.arguments is Lead ? Get.arguments : null)),
+    _page<dynamic>(RouteName.leadConvert, () => LeadConvertView(lead: Get.arguments as Lead)),
+    _page(RouteName.today, () => TodayView()),
+    _page(RouteName.wallet, () => WalletView(),
+        binding: BindingsBuilder(() => Get.lazyPut(() => WalletController()))),
+    _page(RouteName.whatsappMessages, () => const WhatsappMessagesView()),
+    _page(RouteName.branches, () => const BranchesView()),
+    _page(RouteName.branchQr, () => BranchQrView(branch: Get.arguments as Branch)),
+    _page(RouteName.memberActions, () => MemberActionsView(person: Get.arguments as Person)),
+
+    // Gym owner and super admin
+    _page(RouteName.broadcasts, () => const BroadcastsView()),
+    _page<dynamic>(RouteName.broadcastForm, () => const BroadcastFormView()),
+
+    // Super admin
+    _page(RouteName.adminHome, () => AdminHomeView()),
+    _page(RouteName.adminGyms, () => const AdminGymsView()),
+    _page(RouteName.adminGym, () => AdminGymView(gym: Get.arguments as GymWallet)),
+    _page(RouteName.adminWhatsapp, () => const AdminWhatsappView()),
   ];
+
+  static GetPage<T> _page<T>(String name, Widget Function() page, {Bindings? binding}) =>
+      GetPage<T>(name: name, page: page, transition: Transition.rightToLeft, binding: binding);
 }
 //arrived_screen

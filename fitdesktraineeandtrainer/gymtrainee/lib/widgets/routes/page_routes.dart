@@ -1,7 +1,6 @@
 
 
-import 'package:get/get_navigation/src/routes/get_route.dart';
-import 'package:get/get_navigation/src/routes/transitions_type.dart';
+import 'package:get/get.dart';
 import 'package:gymtrainee/Bindings/Attendancebinding.dart';
 import 'package:gymtrainee/Bindings/dashboardbinding.dart';
 import 'package:gymtrainee/Bindings/loginbinding.dart';
@@ -9,9 +8,15 @@ import 'package:gymtrainee/Bindings/splashbinding.dart';
 import 'package:gymtrainee/Bindings/viewclassbinding.dart';
 import 'package:gymtrainee/Bindings/viewtodayworkoutbinding.dart';
 import 'package:gymtrainee/Bindings/viewtrainerbinding.dart';
-import 'package:gymtrainee/view/Attendanceview.dart';
+import 'package:gymtrainee/Model/checkinmodel.dart';
+import 'package:gymtrainee/Model/extramodels.dart';
+import 'package:gymtrainee/Model/paymentmodel.dart';
+import 'package:gymtrainee/view/upi_payment.dart';
+import 'package:gymtrainee/view/checkin.dart';
+import 'package:gymtrainee/view/checkin_result.dart';
 import 'package:gymtrainee/view/dashboard.dart';
 import 'package:gymtrainee/view/login.dart';
+import 'package:gymtrainee/view/settings.dart';
 import 'package:gymtrainee/view/splash.dart';
 import 'package:gymtrainee/view/viewclass.dart';
 import 'package:gymtrainee/view/viewtodayworkout.dart';
@@ -19,7 +24,11 @@ import 'package:gymtrainee/view/viewtrainer.dart';
 import 'package:gymtrainee/Bindings/viewattendancebinding.dart';
 import 'package:gymtrainee/view/viewattendanceview.dart';
 import 'package:gymtrainee/view/fees.dart';
+import 'package:gymtrainee/view/membership.dart';
 import 'package:gymtrainee/view/notifications.dart';
+import 'package:gymtrainee/view/nutrition.dart';
+import 'package:gymtrainee/view/progress.dart';
+import 'package:gymtrainee/view/progress_compare.dart';
 import 'package:gymtrainee/view/profile.dart';
 import 'package:gymtrainee/view/events.dart';
 import 'package:gymtrainee/widgets/routes/page_constants.dart';
@@ -40,9 +49,14 @@ class AppRoutes {
     ),
      GetPage(
       name: RouteName.addAttendance,
-      page: () => AttendanceView(),
+      page: () => const CheckInView(),
       transition: Transition.rightToLeft,
       binding: Attendancebinding(),
+    ),
+    GetPage(
+      name: RouteName.checkinResult,
+      page: () => CheckInResultView(r: Get.arguments as CheckInResult),
+      transition: Transition.fadeIn,
     ),
     GetPage(
       name: RouteName.dashboard,
@@ -83,6 +97,39 @@ class AppRoutes {
     GetPage(
       name: RouteName.viewfees,
       page: () => FeesView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RouteName.upiPayment,
+      page: () {
+        final (fee, intent) = Get.arguments as (FeeItem, PaymentIntent);
+        return UpiPaymentView(fee: fee, intent: intent);
+      },
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RouteName.nutrition,
+      page: () => NutritionView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RouteName.settings,
+      page: () => SettingsView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RouteName.progress,
+      page: () => ProgressView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RouteName.progressCompare,
+      page: () => const ProgressCompareView(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: RouteName.membership,
+      page: () => MembershipView(),
       transition: Transition.rightToLeft,
     ),
     GetPage(

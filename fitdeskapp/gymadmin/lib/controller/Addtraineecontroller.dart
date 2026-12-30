@@ -400,12 +400,12 @@ class TraineeController extends GetxController {
 
   Future<void> pickDocument() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg'],
       );
-      if (result != null && result.files.single.path != null) {
-        final f = File(result.files.single.path!);
+      if (result != null && result.path != null) {
+        final f = File(result.path!);
         if (!_validateDocumentFile(f)) return;
         documentFile.value = f;
       }

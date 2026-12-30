@@ -1,16 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gymtrainee/Model/extramodels.dart';
+import 'package:gymtrainee/Model/paymentmodel.dart';
 import 'package:gymtrainee/controller/feescontroller.dart';
+import 'package:gymtrainee/controller/paymentcontroller.dart';
 import 'package:gymtrainee/theme/app_palette.dart';
 import 'package:gymtrainee/widgets/fee_receipt.dart';
 import 'package:gymtrainee/widgets/state_views.dart';
 import 'package:gymtrainee/widgets/ui_kit.dart';
 
-class FeesView extends StatelessWidget {
-  FeesView({super.key});
+class FeesView extends StatefulWidget {
+  const FeesView({super.key});
 
+  @override
+  State<FeesView> createState() => _FeesViewState();
+}
+
+class _FeesViewState extends State<FeesView> {
   final FeesController c = Get.put(FeesController());
+  final PaymentController pay = Get.isRegistered<PaymentController>()
+      ? Get.find<PaymentController>()
+      : Get.put(PaymentController());
+
+  @override
+  void initState() {
+    super.initState();
+    // The dashboard keeps this controller alive, so load fresh data here.
+    // After this frame: an observable must not change while building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!c.isLoading.value) c.fetchFees();
+    });
+  }
+
+  Future<void> _refresh() => Future.wait([c.fetchFees(), pay.retryPending()]);
 
   @override
   Widget build(BuildContext context) {
@@ -32,18 +54,22 @@ class FeesView extends StatelessWidget {
         }
         return RefreshIndicator(
           color: AppPalette.secondary,
-          onRefresh: c.fetchFees,
+          onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
+              if (c.error.value.isNotEmpty) ...[
+                InlineError(message: c.error.value, onRetry: _refresh),
+                const SizedBox(height: 12),
+              ],
               _Summary(c: c),
               const SizedBox(height: 22),
               SectionHeader('Invoices (${c.fees.length})'),
               for (final f in c.fees)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _FeeCard(f: f),
+                  child: _FeeCard(f: f, pay: pay),
                 ),
             ],
           ),
@@ -72,14 +98,14 @@ class _Summary extends StatelessWidget {
           Text(fmtMoney(c.balance),
               style: appText(30,
                   weight: FontWeight.w700,
-                  color: c.balance > 0 ? Colors.white : AppPalette.success)),
+                  color: c.balance > 0 ? AppPalette.textPrimary : AppPalette.success)),
           const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: paidShare,
               minHeight: 8,
-              backgroundColor: Colors.white12,
+              backgroundColor: AppPalette.track,
               color: AppPalette.success,
             ),
           ),
@@ -90,6 +116,8 @@ class _Summary extends StatelessWidget {
               _stat('Paid', fmtMoney(c.paid), color: AppPalette.success),
               _stat('Pending', '${c.pendingCount}',
                   color: c.pendingCount > 0 ? AppPalette.warning : null),
+              if (c.overdue > 0)
+                _stat('Overdue', fmtMoney(c.overdue), color: AppPalette.error),
             ],
           ),
         ],
@@ -104,7 +132,7 @@ class _Summary extends StatelessWidget {
             Text(label, style: appText(11, color: AppPalette.textSecondary)),
             const SizedBox(height: 2),
             Text(value,
-                style: appText(14, weight: FontWeight.w700, color: color ?? Colors.white)),
+                style: appText(14, weight: FontWeight.w700, color: color ?? AppPalette.textPrimary)),
           ],
         ),
       );
@@ -112,7 +140,8 @@ class _Summary extends StatelessWidget {
 
 class _FeeCard extends StatelessWidget {
   final FeeItem f;
-  const _FeeCard({required this.f});
+  final PaymentController pay;
+  const _FeeCard({required this.f, required this.pay});
 
   @override
   Widget build(BuildContext context) {
@@ -171,19 +200,22 @@ class _FeeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppPalette.border),
+          Divider(height: 1, color: AppPalette.border),
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.event_rounded, size: 14, color: AppPalette.textSecondary),
+              Icon(Icons.event_rounded, size: 14, color: AppPalette.textSecondary),
               const SizedBox(width: 6),
-              Text(
-                f.isPaid && f.paidDate != null
-                    ? 'Paid on ${fmtDate(f.paidDate)}'
-                    : 'Due ${fmtDate(f.dueDate)}',
-                style: appText(11.5, color: AppPalette.textSecondary),
+              Expanded(
+                child: Text(
+                  [
+                    if (f.isPaid && f.paidDate != null) 'Paid on ${fmtDate(f.paidDate)}',
+                    if (f.dueDate != null && (!f.isPaid || f.isRecurring))
+                      '${f.dueLabel} ${fmtDate(f.dueDate)}',
+                  ].join('  •  '),
+                  style: appText(11.5, color: AppPalette.textSecondary),
+                ),
               ),
-              const Spacer(),
               if (f.paymentMethod != null)
                 Text(f.paymentMethod!.toUpperCase(),
                     style: appText(11, weight: FontWeight.w600, color: AppPalette.secondary)),
@@ -193,6 +225,15 @@ class _FeeCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(f.notes!, style: appText(11.5, color: AppPalette.textSecondary)),
           ],
+          Obx(() => _PaySection(
+                f: f,
+                pay: pay,
+                pending: pay.pending[f.id],
+                upiReference: pay.upiSent[f.id],
+                starting: pay.busyFee.value == f.id,
+                blocked: pay.busyFee.value != null,
+                verifying: pay.verifying.contains(f.id),
+              )),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -210,16 +251,8 @@ class _FeeCard extends StatelessWidget {
     );
   }
 
-  Widget _action(IconData icon, String label, VoidCallback onTap) => OutlinedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, size: 17, color: AppPalette.secondary),
-        label: Text(label, style: appText(12, weight: FontWeight.w600)),
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          side: const BorderSide(color: AppPalette.border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
+  Widget _action(IconData icon, String label, Future<void> Function() onTap) =>
+      _FileButton(icon: icon, label: label, onTap: onTap);
 
   Widget _kv(String k, String v, {Color? color}) => Expanded(
         child: Column(
@@ -227,8 +260,121 @@ class _FeeCard extends StatelessWidget {
           children: [
             Text(k, style: appText(11, color: AppPalette.textSecondary)),
             const SizedBox(height: 2),
-            Text(v, style: appText(13.5, weight: FontWeight.w600, color: color ?? Colors.white)),
+            Text(v, style: appText(13.5, weight: FontWeight.w600, color: color ?? AppPalette.textPrimary)),
           ],
+        ),
+      );
+}
+
+/// Pay button, or what is happening with a payment already made.
+class _PaySection extends StatelessWidget {
+  final FeeItem f;
+  final PaymentController pay;
+  final PendingPayment? pending;
+  final String? upiReference;
+  final bool starting, blocked, verifying;
+  const _PaySection({
+    required this.f,
+    required this.pay,
+    required this.pending,
+    required this.upiReference,
+    required this.starting,
+    required this.blocked,
+    required this.verifying,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pending;
+    if (p != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _note(p.problem.isEmpty
+                ? 'Payment received, waiting to be confirmed. Do not pay again.'
+                : '${p.problem} Do not pay again; contact your gym.'),
+            SelectableText('Payment ID: ${p.paymentId}',
+                style: appText(11.5, color: AppPalette.textSecondary)),
+            const SizedBox(height: 10),
+            BusyButton(
+                label: 'Check payment', busy: verifying, onPressed: () => pay.verify(p.feeId)),
+          ],
+        ),
+      );
+    }
+    if (!f.canPay) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (upiReference != null) ...[
+            _note('UPI reference $upiReference sent. The gym will confirm your payment.'),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: blocked ? null : () => pay.pay(f),
+              child: Text(starting ? 'Opening...' : 'Correct the reference'),
+            ),
+          ] else
+            BusyButton(
+              label: 'Pay ${fmtMoney(f.balanceAmount)}',
+              busy: starting,
+              onPressed: blocked ? null : () { pay.pay(f); },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _note(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.hourglass_top_rounded, size: 16, color: AppPalette.warning),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: appText(12.5, color: AppPalette.warning))),
+          ],
+        ),
+      );
+}
+
+/// Outlined button that shows progress while the PDF is fetched.
+class _FileButton extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final Future<void> Function() onTap;
+  const _FileButton({required this.icon, required this.label, required this.onTap});
+
+  @override
+  State<_FileButton> createState() => _FileButtonState();
+}
+
+class _FileButtonState extends State<_FileButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    setState(() => _busy = true);
+    await widget.onTap(); // reports its own errors
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        onPressed: _busy ? null : _run,
+        icon: _busy
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.secondary))
+            : Icon(widget.icon, size: 17, color: AppPalette.secondary),
+        label: Text(widget.label, style: appText(12, weight: FontWeight.w600)),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          side: BorderSide(color: AppPalette.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
 }

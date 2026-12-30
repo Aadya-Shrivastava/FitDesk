@@ -46,6 +46,17 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FitDesk uses your location to auto-fill the address details.</string>
+	<string>FitDesk uses your location to auto-fill the address details and to confirm you are at the gym when you check in.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>FitDesk uses the camera to scan the gym's check-in QR and to take members' progress photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FitDesk lets you pick a photo from your library.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>upi</string>
+		<string>tez</string>
+		<string>phonepe</string>
+		<string>paytmmp</string>
+	</array>
 </dict>
 </plist>

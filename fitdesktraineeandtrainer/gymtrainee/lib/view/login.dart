@@ -39,10 +39,13 @@ class Login extends StatelessWidget {
                   SizedBox(height: 80.h),
 
                   /// Logo
-                  Image.asset(
-                    "assets/images/icon_logo.png",
-                    width: 250.w,
-                    height: 80.h,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18.r),
+                    child: Image.asset(
+                      "assets/images/icon_logo.png",
+                      width: 80.h,
+                      height: 80.h,
+                    ),
                   ),
 
                   SizedBox(height: 100.h),
@@ -70,7 +73,7 @@ class Login extends StatelessWidget {
                           _buildTextField(
                             controller.userNameController,
                             'Enter your registered Email-id',
-                            Icons.phone,
+                            Icons.mail_outline,
                             keyboardType: TextInputType.emailAddress,
                           
                           ),
@@ -111,7 +114,7 @@ class Login extends StatelessWidget {
                                     snackPosition: SnackPosition.BOTTOM,
                                   );
                                 },
-                                child: const Text(
+                                child: Text(
                                   "Forgot Password?",
                                   style: TextStyle(
                                     color: AppPalette.secondary,
@@ -238,7 +241,7 @@ class Login extends StatelessWidget {
           child: Text(
             label,
             style: GoogleFonts.poppins(
-              color: Colors.white,
+              color: AppPalette.onPrimary,
               fontSize: 16.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -271,5 +274,5 @@ class CurvedPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(CustomPainter oldDelegate) => true;
 }

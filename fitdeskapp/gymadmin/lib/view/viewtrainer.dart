@@ -15,8 +15,8 @@ class ViewTrainersPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text("Trainers", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-        backgroundColor: AppPalette.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppPalette.bar,
+        foregroundColor: AppPalette.onBar,
         actions: [
           IconButton(
             onPressed: () => c.fetchTrainers(page: 1),
@@ -354,7 +354,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.people_outline, size: 60, color: AppPalette.textSecondary),
+          Icon(Icons.people_outline, size: 60, color: AppPalette.textSecondary),
           const SizedBox(height: 10),
           Text("No trainers found",
               style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
@@ -420,8 +420,8 @@ class _ImagePreview extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title, style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-        backgroundColor: AppPalette.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppPalette.bar,
+        foregroundColor: AppPalette.onBar,
       ),
       backgroundColor: Colors.black,
       body: Center(

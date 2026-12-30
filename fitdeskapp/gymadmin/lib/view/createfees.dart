@@ -15,24 +15,24 @@ class Createfees extends GetView<Createfesscontroller> {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
         title: Text(
           'Create Fee',
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
         centerTitle: true,
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         // actions: [
         //   Container(
         //     height: 40,
         //     margin: const EdgeInsets.only(right: 8),
         //     child: ElevatedButton(
         //       onPressed: () => Get.toNamed(RouteName.viewfees),
-        //       style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+        //       style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
         //       child: Text(
         //         'View Fees',
         //         style: GoogleFonts.poppins(
@@ -102,7 +102,7 @@ class Createfees extends GetView<Createfesscontroller> {
                           onPressed: () => Get.back(),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppPalette.primary,
-                            side: const BorderSide(color: AppPalette.border),
+                            side: BorderSide(color: AppPalette.border),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           child: const Text('Cancel'),
@@ -270,7 +270,7 @@ class Createfees extends GetView<Createfesscontroller> {
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppPalette.border),
+        borderSide: BorderSide(color: AppPalette.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -308,7 +308,7 @@ class _SectionCard extends StatelessWidget {
         children: [
           Text(title, style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w600)),
+          Text(subtitle, style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w600)),
           const SizedBox(height: 14),
           child,
         ],

@@ -35,7 +35,7 @@ class SplashScreen extends GetView<Splashscreencontroller> {
                   const SizedBox(height: 10),
 
                   // Subheading Text
-                  const Text(
+                  Text(
                     'GYM MANAGEMENT SYSTEM',
                     style: TextStyle(
                       fontSize: 16,

@@ -21,33 +21,17 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:gymadmin/theme/app_palette.dart';
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:gymadmin/controller/dashboardcontroller.dart';
+import 'package:gymadmin/view/notifications.dart';
 import 'package:gymadmin/widgets/appdrawer.dart';
+import 'package:gymadmin/widgets/mode_shell.dart';
 import 'package:gymadmin/widgets/routes/page_constants.dart';
-
-// ----------------------------------------------------------------------------
-// COLORS
-// Every color the screen uses lives here, named exactly like the design's
-// color legend (Primary, Secondary, Accent, Background, Surface, etc.).
-// If you ever need to re-theme the app, this is the only place to edit.
-// ----------------------------------------------------------------------------
-class _Palette {
-  static const primary = Color(0xFF6B21A8); // brinjal purple — deep, rich purple-violet
-  static const secondary = Color(0xFFA78BFA); // lighter violet highlight
-  static const accent = Color(0xFF4C1D95); // deep violet-indigo, for the expense line (no pink)
-  static const background = Color(0xFF000000); // true black — page background
-  static const surface = Color(0xFF241535); // brinjal-tinted card background
-  static const textPrimary = Color(0xFFFFFFFF); // main text (white)
-  static const textSecondary = Color(0xFFB8A4E3); // muted/label text
-  static const success = Color(0xFF22C55E); // green, for "up" indicators
-  static const border = Color(0xFF3A2150); // subtle card border
-}
+import 'package:gymadmin/widgets/screen_kit.dart';
 
 class HomePage extends StatelessWidget {
   final HomeController controller = Get.put(HomeController());
@@ -60,11 +44,11 @@ class HomePage extends StatelessWidget {
     // ShowCaseWidget wraps the Scaffold (not just the body) so its
     // showcase context also covers the Drawer, which is where the
     // first-time app tour's highlighted items live.
-    return ShowCaseWidget(
+    return HomeScope(child: ShowCaseWidget(
       onFinish: controller.markAppTourSeen,
       builder: (showcaseContext) => Scaffold(
         key: _scaffoldKey,
-        backgroundColor: _Palette.background,
+        backgroundColor: AppPalette.background,
         // Lets the body's black paint all the way up behind the app bar
         // (which is fully transparent, see _DashboardAppBar), so the top of
         // the screen — status bar included — reads as one seamless black
@@ -80,7 +64,7 @@ class HomePage extends StatelessWidget {
           if (controller.isLoading.value && !controller.hasLoadedOnce) {
             return const Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(_Palette.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(AppPalette.primary),
               ),
             );
           }
@@ -97,8 +81,8 @@ class HomePage extends StatelessWidget {
           // to work even when the content is shorter than the screen.
           return RefreshIndicator(
             onRefresh: controller.fetchDashboard,
-            color: _Palette.primary,
-            backgroundColor: _Palette.surface,
+            color: AppPalette.primary,
+            backgroundColor: AppPalette.surface,
             child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -116,6 +100,12 @@ class HomePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                  LinkTile(
+                      icon: Icons.qr_code_2_rounded,
+                      title: 'Enquiry QR',
+                      subtitle: 'Show it to a visitor to get a new lead',
+                      onTap: () => Get.toNamed(RouteName.enquiryQr)),
+                  SizedBox(height: 12.h),
                   const _StatusBanner(),
                   SizedBox(height: 16.h),
 
@@ -153,7 +143,7 @@ class HomePage extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w800,
-                      color: _Palette.textPrimary,
+                      color: AppPalette.textPrimary,
                     ),
                   ),
                   SizedBox(height: 12.h),
@@ -201,6 +191,24 @@ class HomePage extends StatelessWidget {
                       ),
                     ],
                   ),
+                  SizedBox(height: 6.w),
+                  Row(
+                    children: [
+                      for (final (i, (label, icon, route)) in const [
+                        ("Today", Icons.today, RouteName.today),
+                        ("Leads", Icons.person_search_outlined, RouteName.leads),
+                        ("Notify", Icons.campaign_outlined, RouteName.broadcasts),
+                        ("WhatsApp", Icons.chat_outlined, RouteName.wallet),
+                        ("Check-in", Icons.qr_code_scanner, RouteName.branches),
+                      ].indexed) ...[
+                        if (i > 0) SizedBox(width: 6.w),
+                        Expanded(
+                          child: _QuickActionTile(
+                              label: label, icon: icon, onTap: () => Get.toNamed(route)),
+                        ),
+                      ],
+                    ],
+                  ),
                   SizedBox(height: 26.h),
 
                   _IncomeExpenseChartCard(controller: controller),
@@ -211,7 +219,7 @@ class HomePage extends StatelessWidget {
                       "© 2026 FitDesk | Apex Innovation",
                       style: GoogleFonts.poppins(
                         fontSize: 11.sp,
-                        color: _Palette.textSecondary,
+                        color: AppPalette.textSecondary,
                       ),
                     ),
                   ),
@@ -226,7 +234,7 @@ class HomePage extends StatelessWidget {
           );
         }),
       ),
-    );
+    ));
   }
 }
 
@@ -253,17 +261,11 @@ class _DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
       // Makes the OS status bar itself see-through (Android otherwise
       // paints it as a solid block using the app's primary color), so the
       // header's own gradient shows through the clock/battery row instead.
-      systemOverlayStyle: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
-      iconTheme: const IconThemeData(color: _Palette.textPrimary),
+      systemOverlayStyle: AppPalette.overlayStyle,
+      shape: const Border(), // no line under the bar: the banner shows through
+      iconTheme: IconThemeData(color: AppPalette.textPrimary),
       actions: [
-        IconButton(
-          onPressed: () => Get.toNamed(RouteName.notifications),
-          icon: const Icon(Icons.notifications_none),
-        ),
+        const AlertBell(),
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: InkWell(
@@ -278,15 +280,15 @@ class _DashboardAppBar extends StatelessWidget implements PreferredSizeWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _Palette.primary,
-                  border: Border.all(color: _Palette.secondary, width: 2),
+                  color: AppPalette.primary,
+                  border: Border.all(color: AppPalette.secondary, width: 2),
                 ),
                 child: Text(
                   avatarLetter,
                   style: GoogleFonts.poppins(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: AppPalette.onPrimary,
                   ),
                 ),
               );
@@ -354,7 +356,7 @@ class _WelcomeHeader extends StatelessWidget {
             // BlendMode.color — this recolors it using the shader's
             // hue+saturation while keeping the image's own luminance, so
             // the glow's shape and brightness are untouched, only its hue.
-            ShaderMask(
+            if (AppPalette.isDark) ShaderMask(
               blendMode: BlendMode.color,
               shaderCallback: (bounds) => const LinearGradient(
                 begin: Alignment.centerLeft,
@@ -370,7 +372,27 @@ class _WelcomeHeader extends StatelessWidget {
                 // the asset is ever missing.
                 errorBuilder: (context, error, stackTrace) => Container(color: Colors.black),
               ),
-            ),
+            )
+            // Light: only the bright lines of the same image, drawn in purple
+            // on lavender. The darker parts become see-through.
+            else
+              DecoratedBox(
+                decoration: BoxDecoration(gradient: AppPalette.headerGradient),
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.matrix([
+                    0, 0, 0, 0, 107, //
+                    0, 0, 0, 0, 33, //
+                    0, 0, 0, 0, 168, //
+                    0, 0, 1.3, 0, -90,
+                  ]),
+                  child: Image.asset(
+                    _bannerImagePath,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
 
             // Dark scrim fading in from the left edge, so the greeting
             // stays readable even when a long name runs into the glowing
@@ -383,9 +405,9 @@ class _WelcomeHeader extends StatelessWidget {
                     end: Alignment.centerRight,
                     stops: const [0.0, 0.45, 0.75],
                     colors: [
-                      Colors.black.withOpacity(0.55),
-                      Colors.black.withOpacity(0.3),
-                      Colors.transparent,
+                      AppPalette.background.withOpacity(0.55),
+                      AppPalette.background.withOpacity(0.3),
+                      AppPalette.background.withOpacity(0),
                     ],
                   ),
                 ),
@@ -417,7 +439,7 @@ class _WelcomeHeader extends StatelessWidget {
                           "Welcome back,",
                           style: GoogleFonts.poppins(
                             fontSize: 21.sp,
-                            color: _Palette.textSecondary,
+                            color: AppPalette.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 5),
@@ -433,7 +455,7 @@ class _WelcomeHeader extends StatelessWidget {
                             style: GoogleFonts.poppins(
                               fontSize: 40.sp.roundToDouble(),
                               fontWeight: FontWeight.w800,
-                              color: _Palette.textPrimary,
+                              color: AppPalette.textPrimary,
                               height: 1.15,
                             ),
                           ),
@@ -463,21 +485,22 @@ class _DatePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: AppPalette.isDark ? Colors.white.withOpacity(0.12) : AppPalette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.18)),
+        border: Border.all(
+            color: AppPalette.isDark ? Colors.white.withOpacity(0.18) : AppPalette.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.calendar_today_rounded, size: 13.sp, color: _Palette.textSecondary),
+          Icon(Icons.calendar_today_rounded, size: 13.sp, color: AppPalette.textSecondary),
           const SizedBox(width: 6),
           Text(
             label,
             style: GoogleFonts.poppins(
               fontSize: 13.sp,
               fontWeight: FontWeight.w500,
-              color: _Palette.textPrimary,
+              color: AppPalette.textPrimary,
             ),
           ),
         ],
@@ -503,9 +526,9 @@ class _StatusBanner extends StatelessWidget {
         // 60% black → 40% purple so the gym_header image blends in.
         gradient: AppPalette.headerGradient,
         border: Border.all(color: AppPalette.border),
-        boxShadow: [
-          BoxShadow(color: _Palette.primary.withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 6)),
-        ],
+        boxShadow: AppPalette.isDark
+            ? [BoxShadow(color: AppPalette.primary.withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 6))]
+            : AppPalette.cardShadow,
       ),
       child: Row(
         children: [
@@ -527,20 +550,20 @@ class _StatusBanner extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 13.5.sp,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: AppPalette.textPrimary,
                   ),
                 ),
                 Text(
                   "Don't stop now. You're on fire!",
                   style: GoogleFonts.poppins(
                     fontSize: 11.5.sp,
-                    color: Colors.white.withOpacity(0.85),
+                    color: AppPalette.isDark ? Colors.white.withOpacity(0.85) : AppPalette.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Colors.white),
+          Icon(Icons.chevron_right, color: AppPalette.textPrimary),
         ],
       ),
     );
@@ -574,9 +597,10 @@ class _StatCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: _Palette.surface,
+          color: AppPalette.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _Palette.border),
+          border: Border.all(color: AppPalette.border),
+          boxShadow: AppPalette.cardShadow,
         ),
         // Stack (not clipped) so the watermark icon below can bleed past
         // the card's own edge instead of being boxed in by the padding.
@@ -589,7 +613,7 @@ class _StatCard extends StatelessWidget {
             Positioned(
               right: -16,
               bottom: -16,
-              child: Icon(icon, size: 84, color: _Palette.secondary.withOpacity(0.06)),
+              child: Icon(icon, size: 84, color: AppPalette.secondary.withOpacity(0.06)),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,13 +623,13 @@ class _StatCard extends StatelessWidget {
                   height: 38,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: _Palette.primary.withOpacity(0.18),
+                    color: AppPalette.primary.withOpacity(0.18),
                     borderRadius: BorderRadius.circular(11),
                   ),
                   // Secondary (the lighter purple) reads brighter than
                   // primary against this very dark card, which is what
                   // gives it that "electric" pop instead of looking flat.
-                  child: Icon(icon, color: _Palette.secondary, size: 20),
+                  child: Icon(icon, color: AppPalette.secondary, size: 20),
                 ),
                 const SizedBox(height: 12),
                 // valueRx is reactive, so wrapping just this Text in Obx()
@@ -616,7 +640,7 @@ class _StatCard extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w800,
-                      color: _Palette.textPrimary,
+                      color: AppPalette.textPrimary,
                     ),
                   );
                 }),
@@ -625,7 +649,7 @@ class _StatCard extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 12.5.sp,
                     fontWeight: FontWeight.w700,
-                    color: _Palette.textPrimary,
+                    color: AppPalette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -633,7 +657,7 @@ class _StatCard extends StatelessWidget {
                   subtitle,
                   style: GoogleFonts.poppins(
                     fontSize: 10.5.sp,
-                    color: _Palette.textSecondary,
+                    color: AppPalette.textSecondary,
                   ),
                 ),
               ],
@@ -678,12 +702,12 @@ class _IncomeHeroCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_Palette.primary, Color(0xFF2E0F4D)],
+            colors: [AppPalette.primary, Color(0xFF2E0F4D)],
           ),
           // Same "electric" glow used on the header avatar and status banner.
-          boxShadow: [
-            BoxShadow(color: _Palette.primary.withOpacity(0.5), blurRadius: 24, offset: const Offset(0, 8)),
-          ],
+          boxShadow: AppPalette.isDark
+              ? [BoxShadow(color: AppPalette.primary.withOpacity(0.5), blurRadius: 24, offset: const Offset(0, 8))]
+              : AppPalette.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,7 +730,8 @@ class _IncomeHeroCard extends StatelessWidget {
                   final pct = _monthOverMonthChange(controller.incomeData.toList());
                   if (pct == null) return const SizedBox.shrink();
                   final isUp = pct >= 0;
-                  final color = isUp ? _Palette.success : const Color(0xFFF87171);
+                  // On the purple card, so the same in both themes.
+                  final color = isUp ? const Color(0xFF22C55E) : const Color(0xFFF87171);
                   return Row(
                     children: [
                       Icon(isUp ? Icons.arrow_upward : Icons.arrow_downward, size: 14, color: color),
@@ -766,9 +791,10 @@ class _QuickActionTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
         decoration: BoxDecoration(
-          color: _Palette.surface,
+          color: AppPalette.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _Palette.border),
+          border: Border.all(color: AppPalette.border),
+          boxShadow: AppPalette.cardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -778,10 +804,10 @@ class _QuickActionTile extends StatelessWidget {
               height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: _Palette.primary.withOpacity(0.18),
+                color: AppPalette.primary.withOpacity(0.18),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: _Palette.secondary, size: 15),
+              child: Icon(icon, color: AppPalette.secondary, size: 15),
             ),
             const SizedBox(height: 6),
             Text(
@@ -792,7 +818,7 @@ class _QuickActionTile extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 9.sp,
                 fontWeight: FontWeight.w700,
-                color: _Palette.textSecondary,
+                color: AppPalette.textSecondary,
               ),
             ),
           ],
@@ -825,7 +851,7 @@ class _IncomeExpenseChartCardState extends State<_IncomeExpenseChartCard> {
   // first visible point starts at 0 (otherwise the chart would leave empty
   // space on the left where the trimmed-off points used to be).
   List<FlSpot> _lastPoints(List<FlSpot> allPoints, int count) {
-    if (allPoints.length <= count) return allPoints;
+    if (allPoints.length <= count) return allPoints.toList(); // a copy: the chart keeps it
     final trimmed = allPoints.sublist(allPoints.length - count);
     return List.generate(trimmed.length, (i) => FlSpot(i.toDouble(), trimmed[i].y));
   }
@@ -849,9 +875,10 @@ class _IncomeExpenseChartCardState extends State<_IncomeExpenseChartCard> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: _Palette.surface,
+          color: AppPalette.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _Palette.border),
+          border: Border.all(color: AppPalette.border),
+          boxShadow: AppPalette.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,7 +891,7 @@ class _IncomeExpenseChartCardState extends State<_IncomeExpenseChartCard> {
                   style: GoogleFonts.poppins(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w800,
-                    color: _Palette.textPrimary,
+                    color: AppPalette.textPrimary,
                   ),
                 ),
                 Row(
@@ -887,9 +914,9 @@ class _IncomeExpenseChartCardState extends State<_IncomeExpenseChartCard> {
             const SizedBox(height: 12),
             Row(
               children: const [
-                _LegendDot(label: "Income", color: _Palette.primary),
+                _LegendDot(label: "Income", color: AppPalette.primary),
                 SizedBox(width: 14),
-                _LegendDot(label: "Expense", color: _Palette.accent),
+                _LegendDot(label: "Expense", color: AppPalette.accent),
               ],
             ),
             const SizedBox(height: 16),
@@ -944,7 +971,7 @@ class _IncomeExpenseLineChart extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     monthLabels[index],
-                    style: GoogleFonts.poppins(fontSize: 10.sp, color: _Palette.textSecondary),
+                    style: GoogleFonts.poppins(fontSize: 10.sp, color: AppPalette.textSecondary),
                   ),
                 );
               },
@@ -954,7 +981,7 @@ class _IncomeExpenseLineChart extends StatelessWidget {
         lineBarsData: [
           LineChartBarData(
             isCurved: true,
-            color: _Palette.primary,
+            color: AppPalette.primary,
             barWidth: 2.5,
             dotData: FlDotData(show: false),
             belowBarData: BarAreaData(
@@ -962,14 +989,14 @@ class _IncomeExpenseLineChart extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [_Palette.primary.withOpacity(0.25), _Palette.primary.withOpacity(0.0)],
+                colors: [AppPalette.primary.withOpacity(0.25), AppPalette.primary.withOpacity(0.0)],
               ),
             ),
             spots: incomePoints,
           ),
           LineChartBarData(
             isCurved: true,
-            color: _Palette.accent,
+            color: AppPalette.accent,
             barWidth: 2.5,
             dotData: FlDotData(show: false),
             belowBarData: BarAreaData(show: false),
@@ -1001,7 +1028,7 @@ class _RangeToggleButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? _Palette.primary : _Palette.background,
+          color: selected ? AppPalette.primary : AppPalette.background,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
@@ -1009,7 +1036,7 @@ class _RangeToggleButton extends StatelessWidget {
           style: GoogleFonts.poppins(
             fontSize: 11.5.sp,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : _Palette.textSecondary,
+            color: selected ? Colors.white : AppPalette.textSecondary,
           ),
         ),
       ),
@@ -1032,7 +1059,7 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: GoogleFonts.poppins(fontSize: 12.sp, fontWeight: FontWeight.w600, color: _Palette.textSecondary),
+          style: GoogleFonts.poppins(fontSize: 12.sp, fontWeight: FontWeight.w600, color: AppPalette.textSecondary),
         ),
       ],
     );

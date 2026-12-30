@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:showcaseview/showcaseview.dart';
-import 'package:gymadmin/controller/createcategorytype.dart';
-import 'package:gymadmin/widgets/localStorage/PrefConst.dart';
-import 'package:gymadmin/widgets/localStorage/localstorage.dart';
+import 'package:gymadmin/widgets/logout.dart';
 import 'package:gymadmin/widgets/onboarding/showcase_keys.dart';
 import 'package:gymadmin/widgets/routes/page_constants.dart';
 import 'package:gymadmin/theme/app_palette.dart';
@@ -21,7 +19,7 @@ class AppDrawer extends StatelessWidget {
             // 🔹 Drawer Header
             DrawerHeader(
               // 60% black → 40% purple so gym_header blends in
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: AppPalette.headerGradient,
               ),
               child: Column(
@@ -36,7 +34,7 @@ class AppDrawer extends StatelessWidget {
                   Text(
                     'FitDesk Dashboard',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppPalette.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -44,7 +42,7 @@ class AppDrawer extends StatelessWidget {
                   SizedBox(height: 5),
                   Text(
                     'Gym Management System',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                    style: TextStyle(color: AppPalette.isDark ? Colors.white70 : AppPalette.textSecondary, fontSize: 13),
                   ),
                 ],
               ),
@@ -55,6 +53,13 @@ class AppDrawer extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
+                  _buildListTile(Icons.today, 'Today', context),
+                  _buildListTile(Icons.qr_code_2, 'Enquiry QR', context),
+                  _buildListTile(Icons.person_search, 'Leads', context),
+                  _buildListTile(Icons.campaign, 'Send notifications', context),
+                  _buildListTile(Icons.chat, 'WhatsApp wallet', context),
+                  _buildListTile(Icons.qr_code_scanner, 'Member check-in QR', context),
+                  const Divider(thickness: 1, height: 20),
                   Showcase(
                     key: ShowcaseKeys.trainer,
                     title: 'Trainer',
@@ -101,7 +106,7 @@ class AppDrawer extends StatelessWidget {
 
                   const Divider(thickness: 1, height: 30),
 
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4),
                     child: Text(
                       'System Configuration',
@@ -151,7 +156,7 @@ class AppDrawer extends StatelessWidget {
                 ),
                 onPressed: () {
                   Navigator.pop(context); // close drawer
-                  _showLogoutDialog(context);
+                  confirmLogout();
                 },
               ),
             ),
@@ -186,6 +191,30 @@ ListTile _buildListTile(IconData icon, String title, BuildContext context) {
       Navigator.pop(context); // close the drawer
 
       switch (title) {
+        case 'Today':
+          Get.toNamed(RouteName.today);
+          break;
+
+        case 'Enquiry QR':
+          Get.toNamed(RouteName.enquiryQr);
+          break;
+
+        case 'Leads':
+          Get.toNamed(RouteName.leads);
+          break;
+
+        case 'Send notifications':
+          Get.toNamed(RouteName.broadcasts);
+          break;
+
+        case 'WhatsApp wallet':
+          Get.toNamed(RouteName.wallet);
+          break;
+
+        case 'Member check-in QR':
+          Get.toNamed(RouteName.branches);
+          break;
+
         case 'Trainer':
           Get.toNamed(RouteName.Addtrainer);
           break;
@@ -253,38 +282,4 @@ ListTile _buildListTile(IconData icon, String title, BuildContext context) {
     },
   );
 }
-
-
-  void _showLogoutDialog(BuildContext context) {
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Logout Confirmation'),
-        content: const Text('Are you sure you want to log out?'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-            ),
-            onPressed: () {
-             Get.offAllNamed(RouteName.signin); // Navigate to login and clear history
-             PrefManager().writeValue(key: PrefConst.login, value: false);
-             PrefManager().clearPref(key:   PrefConst.token); // Clear token
-              Get.snackbar(
-                "Logged Out",
-                "You have successfully logged out.",
-                snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: Colors.red.shade50,
-                colorText: Colors.black87,
-              );
-            },
-            child: const Text('Logout'),
-          ),
-        ],
-      ),
-    );
-  }
 }

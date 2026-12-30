@@ -15,15 +15,15 @@ class AttendanceViewPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        leading: BackButton(color: Colors.white),
+        leading: BackButton(color: AppPalette.onBar),
         title: Text(
           "Attendance List",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
       ),
       floatingActionButton: FloatingActionButton(

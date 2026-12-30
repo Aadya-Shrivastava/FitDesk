@@ -17,13 +17,13 @@ class EventViewPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        leading: const BackButton(color: Colors.white),
-        backgroundColor: AppPalette.primary,
+        leading: BackButton(color: AppPalette.onBar),
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
         title: Text(
           "Event Calendar",
           style: GoogleFonts.poppins(
-            color: Colors.white,
+            color: AppPalette.onBar,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -34,12 +34,12 @@ class EventViewPage extends StatelessWidget {
               tooltip: "Refresh",
               onPressed: loading ? null : () => controller.fetchEvents(reset: true),
               icon: loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.onBar),
                     )
-                  : const Icon(Icons.refresh, color: Colors.white),
+                  : Icon(Icons.refresh, color: AppPalette.onBar),
             );
           }),
         ],

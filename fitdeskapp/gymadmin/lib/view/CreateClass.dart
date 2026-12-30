@@ -20,14 +20,14 @@ class ClassAddView extends StatelessWidget {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
         title: Text(
           "Create Class",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: AppPalette.onBar),
         ),
         centerTitle: true,
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         actions: [
           Padding(
             padding: EdgeInsets.only(right: 10.w),
@@ -36,7 +36,7 @@ class ClassAddView extends StatelessWidget {
               width: 160.w,
               child: ElevatedButton(
                 onPressed: () => Get.toNamed(RouteName.viewclass),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
                 child: Text(
                   "View Classes",
                   style: TextStyle(fontSize: 15.sp, color: AppPalette.primary),

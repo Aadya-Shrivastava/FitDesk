@@ -124,10 +124,10 @@ class _Summary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(value,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: AppPalette.textPrimary, fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
-              Text(label, style: const TextStyle(color: AppPalette.textSecondary, fontSize: 12)),
+              Text(label, style: TextStyle(color: AppPalette.textSecondary, fontSize: 12)),
             ],
           ),
         );
@@ -190,6 +190,8 @@ class _AttendanceCalendar extends StatelessWidget {
                 weight: records != null || isSelected ? FontWeight.w700 : FontWeight.w400,
                 color: isSelected
                     ? AppPalette.background
+                    : records != null && !absent && !outside
+                        ? AppPalette.onPrimary // on the purple circle
                     : outside
                         ? AppPalette.textSecondary.withValues(alpha: 0.35)
                         : AppPalette.textPrimary),
@@ -223,9 +225,9 @@ class _AttendanceCalendar extends StatelessWidget {
                 titleCentered: true,
                 titleTextStyle: appText(15, weight: FontWeight.w600),
                 leftChevronIcon:
-                    const Icon(Icons.chevron_left_rounded, color: AppPalette.textPrimary),
+                    Icon(Icons.chevron_left_rounded, color: AppPalette.textPrimary),
                 rightChevronIcon:
-                    const Icon(Icons.chevron_right_rounded, color: AppPalette.textPrimary),
+                    Icon(Icons.chevron_right_rounded, color: AppPalette.textPrimary),
               ),
               daysOfWeekStyle: DaysOfWeekStyle(
                 weekdayStyle: appText(11, color: AppPalette.textSecondary),
@@ -375,8 +377,8 @@ class _AttendanceCard extends StatelessWidget {
       bg = AppPalette.error.withOpacity(0.15);
       fg = AppPalette.error;
     } else if (s.contains("late")) {
-      bg = const Color(0xFFF59E0B).withOpacity(0.15);
-      fg = const Color(0xFFF59E0B);
+      bg = AppPalette.warning.withOpacity(0.15);
+      fg = AppPalette.warning;
     } else {
       bg = AppPalette.border;
       fg = AppPalette.textPrimary;

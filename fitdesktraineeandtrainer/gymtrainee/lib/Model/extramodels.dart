@@ -46,6 +46,7 @@ class FeeItem {
 
   bool get isPaid {
     final s = (status ?? '').toLowerCase();
+    if (s.contains('partial')) return false; // "partially_paid" also contains "paid"
     if (s.contains('unpaid') || s.contains('pending') || s.contains('due')) return false;
     if (s.contains('paid')) return true;
     return balanceAmount <= 0 && amount > 0;
@@ -54,12 +55,31 @@ class FeeItem {
   bool get isPartial =>
       (status ?? '').toLowerCase().contains('partial') ||
       (paidAmount > 0 && balanceAmount > 0);
+
+  bool get canPay {
+    final s = (status ?? '').toLowerCase();
+    return id != null &&
+        !isPaid &&
+        balanceAmount > 0 &&
+        !s.contains('cancel') &&
+        !s.contains('refund');
+  }
+
+  /// Monthly, quarterly... as opposed to a one-off charge.
+  bool get isRecurring {
+    final d = (durationType ?? '').toLowerCase().replaceAll(RegExp(r'[\s_-]'), '');
+    return d.isNotEmpty && !const ['onetime', 'once', 'single', 'lifetime', 'none'].contains(d);
+  }
+
+  /// The due date of a recurring fee is the last day of the period it pays for.
+  String get dueLabel => isRecurring ? 'Covers until' : 'Due by';
 }
 
 class NotificationItem {
   final String id;
   final String title;
   final String message;
+  final String? module; // "fee_due", "workout_created"... decides what a tap opens
   final String? createdAt;
   final bool? serverRead; // null when the API doesn't tell us
 
@@ -71,6 +91,7 @@ class NotificationItem {
         message = _first(j, ['message', 'body', 'description', 'content']) ??
             _first(asMap(j['data']) ?? {}, ['message', 'body']) ??
             '',
+        module = _first(j, ['module']) ?? _first(asMap(j['data']) ?? {}, ['module']),
         createdAt = _first(j, ['created_at', 'date', 'sent_at']),
         serverRead = j.containsKey('read_at')
             ? j['read_at'] != null

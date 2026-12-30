@@ -123,7 +123,7 @@ class AnalysisReport {
 }
 
 class Subscription {
-  Null? name;
+  String? name;
   String? interval;
   int? trainerLimit;
   int? traineeLimit;
@@ -145,7 +145,7 @@ class Subscription {
       this.isExpired});
 
   Subscription.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
+    name = json['name']?.toString();
     interval = json['interval'];
     trainerLimit = asInt(json['trainer_limit']);
     traineeLimit = asInt(json['trainee_limit']);

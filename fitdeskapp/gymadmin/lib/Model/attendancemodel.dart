@@ -59,7 +59,7 @@ class Attendance {
   String? checkedInTime;
   String? checkedOutTime;
   String? duration;
-  Null? notes;
+  String? notes;
   String? createdAt;
 
   Attendance(
@@ -79,7 +79,7 @@ class Attendance {
     checkedInTime = json['checked_in_time'];
     checkedOutTime = json['checked_out_time'];
     duration = json['duration'];
-    notes = json['notes'];
+    notes = json['notes']?.toString();
     createdAt = json['created_at'];
   }
 

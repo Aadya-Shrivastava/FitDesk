@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:gymtrainee/Model/extramodels.dart';
+import 'package:gymtrainee/Model/json_utils.dart';
 import 'package:gymtrainee/widgets/api_client.dart';
 
 class FeesController extends GetxController {
@@ -7,8 +8,14 @@ class FeesController extends GetxController {
   final error = ''.obs;
   final fees = <FeeItem>[].obs;
 
-  double get total => fees.fold(0, (s, f) => s + f.amount);
-  double get paid => fees.fold(0, (s, f) => s + f.paidAmount);
+  /// data.summary {total, paid, pending, overdue} from the server.
+  final summary = <String, dynamic>{}.obs;
+
+  double get total =>
+      asDouble(summary['total']) ?? fees.fold(0, (s, f) => s + f.amount);
+  double get paid =>
+      asDouble(summary['paid']) ?? fees.fold(0, (s, f) => s + f.paidAmount);
+  double get overdue => asDouble(summary['overdue']) ?? 0;
   double get balance =>
       fees.fold(0, (s, f) => s + (f.balanceAmount > 0 ? f.balanceAmount : 0));
   int get pendingCount => fees.where((f) => !f.isPaid).length;
@@ -31,6 +38,7 @@ class FeesController extends GetxController {
     error.value = '';
     try {
       final body = await Api.get('/trainee/fees');
+      summary.assignAll(asMap(asMap(asMap(body)?['data'])?['summary']) ?? {});
       fees.assignAll(
           Api.findList(body, ['fees', 'payments']).map(FeeItem.fromJson));
     } catch (e) {

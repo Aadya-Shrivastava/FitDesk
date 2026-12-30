@@ -68,16 +68,16 @@ class TrainerAddView extends StatelessWidget {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
         title: Text(
           "Add Trainer",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
         actions: [
           Container(
@@ -86,7 +86,7 @@ class TrainerAddView extends StatelessWidget {
             decoration: const BoxDecoration(shape: BoxShape.rectangle),
             child: ElevatedButton(
               onPressed: () => Get.toNamed(RouteName.viewtrainer),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
               child: Text("View Trainers", style: TextStyle(fontSize: 15.sp, color: AppPalette.primary)),
             ),
           ),
@@ -565,7 +565,7 @@ class TrainerAddView extends StatelessWidget {
             decoration: InputDecoration(
               labelText: label,
               helperText: age == null ? null : "Age: $age years (calculated automatically)",
-              helperStyle: const TextStyle(color: AppPalette.secondary),
+              helperStyle: TextStyle(color: AppPalette.secondary),
               prefixIcon: const Icon(Icons.calendar_today, color: AppPalette.primary),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r)),
               filled: true,

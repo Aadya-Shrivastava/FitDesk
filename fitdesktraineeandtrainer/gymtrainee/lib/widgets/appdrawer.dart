@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gymtrainee/controller/profilecontroller.dart';
-import 'package:gymtrainee/widgets/localStorage/localstorage.dart';
 import 'package:gymtrainee/widgets/routes/page_constants.dart';
+import 'package:gymtrainee/widgets/session.dart';
 import 'package:gymtrainee/theme/app_palette.dart';
 import 'package:gymtrainee/widgets/ui_kit.dart';
 
@@ -14,14 +14,18 @@ class AppDrawer extends StatelessWidget {
   static const _items = <(IconData, String, String)>[
     (Icons.dashboard_rounded, 'Dashboard', RouteName.dashboard),
     (Icons.person_rounded, 'My Profile', RouteName.profile),
+    (Icons.card_membership_rounded, 'Membership', RouteName.membership),
     (Icons.fitness_center_rounded, 'Workouts', RouteName.viewworkout),
+    (Icons.restaurant_rounded, 'Diet plan', RouteName.nutrition),
+    (Icons.show_chart_rounded, 'My progress', RouteName.progress),
     (Icons.class_rounded, 'Classes', RouteName.viewclass),
     (Icons.sports_rounded, 'Trainer', RouteName.viewtrainer),
-    (Icons.how_to_reg_rounded, 'Check in / out', RouteName.addAttendance),
+    (Icons.qr_code_scanner_rounded, 'Scan to check in', RouteName.addAttendance),
     (Icons.history_rounded, 'Attendance history', RouteName.viewattendance),
     (Icons.currency_rupee_rounded, 'Fees', RouteName.viewfees),
     (Icons.event_rounded, 'Events', RouteName.viewevent),
     (Icons.notifications_rounded, 'Notifications', RouteName.notifications),
+    (Icons.settings_rounded, 'Settings', RouteName.settings),
   ];
 
   @override
@@ -37,7 +41,7 @@ class AppDrawer extends StatelessWidget {
         children: [
           // 🔹 Drawer Header — 60% black → 40% purple so gym_header blends in
           Container(
-            decoration: const BoxDecoration(gradient: AppPalette.headerGradient),
+            decoration: BoxDecoration(gradient: AppPalette.headerGradient),
             padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 20, 20, 20),
             child: Row(
               children: [
@@ -59,7 +63,7 @@ class AppDrawer extends StatelessWidget {
                             : 'Member',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: appText(13, color: Colors.white),
+                        style: appText(13, color: AppPalette.textPrimary),
                       ),
                       if ((profile?.email.isNotEmpty ?? false))
                         Text(profile!.email,
@@ -88,7 +92,7 @@ class AppDrawer extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: OutlinedButton.icon(
-              icon: const Icon(Icons.logout_rounded, color: AppPalette.error),
+              icon: Icon(Icons.logout_rounded, color: AppPalette.error),
               label: Text('Logout',
                   style: appText(14, weight: FontWeight.w600, color: AppPalette.error)),
               style: OutlinedButton.styleFrom(
@@ -126,7 +130,7 @@ class AppDrawer extends StatelessWidget {
         selected: selected,
         selectedTileColor: AppPalette.primary.withValues(alpha: 0.25),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        leading: Icon(icon, color: selected ? Colors.white : AppPalette.secondary),
+        leading: Icon(icon, color: selected ? AppPalette.textPrimary : AppPalette.secondary),
         title: Text(title,
             style: appText(14.5,
                 weight: selected ? FontWeight.w600 : FontWeight.w500)),
@@ -145,33 +149,46 @@ class AppDrawer extends StatelessWidget {
 }
 
 void showLogoutDialog() {
+  final busy = false.obs;
   Get.dialog(
-    AlertDialog(
-      backgroundColor: AppPalette.surface,
-      title: const Text('Logout'),
-      content: const Text('Are you sure you want to log out?'),
-      actions: [
-        TextButton(
-          onPressed: () => Get.back(),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: AppPalette.error),
-          onPressed: () async {
-            // Clears token, cached profile and attendance cache.
-            await PrefManager().clearPref(key: '');
-            Get.offAllNamed(RouteName.signin); // Navigate to login and clear history
-            Get.snackbar(
-              "Logged Out",
-              "You have successfully logged out.",
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: AppPalette.surface,
-              colorText: AppPalette.textPrimary,
-            );
-          },
-          child: const Text('Logout'),
-        ),
-      ],
-    ),
+    Obx(() => PopScope(
+          canPop: !busy.value,
+          child: AlertDialog(
+            backgroundColor: AppPalette.surface,
+            title: const Text('Logout'),
+            content: const Text('Are you sure you want to log out?'),
+            actions: [
+              TextButton(
+                onPressed: busy.value ? null : () => Get.back(),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppPalette.error),
+                onPressed: busy.value
+                    ? null
+                    : () async {
+                        busy.value = true;
+                        await Session.logout();
+                        Get.offAllNamed(RouteName.signin); // clears the history
+                        Get.snackbar(
+                          "Logged Out",
+                          "You have successfully logged out.",
+                          snackPosition: SnackPosition.BOTTOM,
+                          backgroundColor: AppPalette.surface,
+                          colorText: AppPalette.textPrimary,
+                        );
+                      },
+                child: busy.value
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.onPrimary),
+                      )
+                    : const Text('Logout'),
+              ),
+            ],
+          ),
+        )),
+    barrierDismissible: false,
   );
 }

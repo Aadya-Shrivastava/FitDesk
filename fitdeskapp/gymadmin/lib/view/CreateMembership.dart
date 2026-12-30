@@ -15,9 +15,9 @@ class MembershipAddView extends GetView<MembershipController> {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: AppPalette.onBar),
           onPressed: () => Get.back(),
         ),
         centerTitle: true,
@@ -25,7 +25,7 @@ class MembershipAddView extends GetView<MembershipController> {
           "Create Membership",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
         actions: [
@@ -33,7 +33,7 @@ class MembershipAddView extends GetView<MembershipController> {
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: AppPalette.barButton,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                 ),

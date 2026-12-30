@@ -10,4 +10,6 @@ class PrefConst {
         static String login = "login";
     static String hasSeenAppTour = "hasSeenAppTour";
 
+    // Set while the FCM token still has to be deleted after an offline logout.
+    static String pushDeletePending = "pushDeletePending";
 }

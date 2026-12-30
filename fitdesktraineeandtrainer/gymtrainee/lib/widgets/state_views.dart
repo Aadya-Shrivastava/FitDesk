@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:gymtrainee/theme/app_palette.dart';
+import 'package:gymtrainee/widgets/api_client.dart';
 
 /// Shared loading / error / empty states so every screen behaves the same.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
         child: CircularProgressIndicator(color: AppPalette.secondary),
       );
 }
@@ -18,6 +19,15 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The gym has switched this module off: nothing is broken, so no red.
+    if (message == Api.notAvailable) {
+      return EmptyView(
+        icon: Icons.lock_outline_rounded,
+        title: 'Not available at your gym',
+        subtitle: 'Your gym has not switched this on. Ask at the front desk if you need it.',
+        onRefresh: onRetry,
+      );
+    }
     return _Scrollable(
       onRefresh: onRetry,
       child: Column(
@@ -29,11 +39,11 @@ class ErrorView extends StatelessWidget {
               color: AppPalette.error.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.wifi_tethering_error_rounded,
+            child: Icon(Icons.wifi_tethering_error_rounded,
                 color: AppPalette.error, size: 34),
           ),
           const SizedBox(height: 16),
-          const Text('Couldn\'t load this',
+          Text('Couldn\'t load this',
               style: TextStyle(
                   color: AppPalette.textPrimary,
                   fontSize: 17,
@@ -41,7 +51,7 @@ class ErrorView extends StatelessWidget {
           const SizedBox(height: 8),
           Text(message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppPalette.textSecondary, fontSize: 13)),
+              style: TextStyle(color: AppPalette.textSecondary, fontSize: 13)),
           const SizedBox(height: 18),
           ElevatedButton.icon(
             onPressed: onRetry,
@@ -49,7 +59,7 @@ class ErrorView extends StatelessWidget {
             label: const Text('Try again'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppPalette.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: AppPalette.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -91,17 +101,17 @@ class EmptyView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   color: AppPalette.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppPalette.textSecondary, fontSize: 13)),
+              style: TextStyle(color: AppPalette.textSecondary, fontSize: 13)),
           const SizedBox(height: 10),
-          const Text('Pull down to refresh',
-              style: TextStyle(color: AppPalette.border, fontSize: 11)),
+          Text('Pull down to refresh',
+              style: TextStyle(color: AppPalette.textFaint, fontSize: 11)),
         ],
       ),
     );

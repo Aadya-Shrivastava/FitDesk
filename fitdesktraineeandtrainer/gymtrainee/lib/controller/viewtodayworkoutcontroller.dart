@@ -40,7 +40,7 @@ class Viewtodayworkoutcontroller extends GetxController {
       workouts.assignAll(list);
 
       // Choose today's workout if available
-      selected.value =
+      selected.value = list.firstWhereOrNull((w) => w.id == selected.value?.id) ??
           _pickTodayWorkout(list) ?? (list.isNotEmpty ? list.first : null);
     } catch (e) {
       Api.report('TodayWorkout.fetchWorkouts', e);

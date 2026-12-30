@@ -59,13 +59,14 @@ class ProfileView extends StatelessWidget {
                           _link(Icons.currency_rupee_rounded, 'My fees', RouteName.viewfees),
                           _link(Icons.history_rounded, 'Attendance history', RouteName.viewattendance),
                           _link(Icons.notifications_none_rounded, 'Notifications', RouteName.notifications),
+                          _link(Icons.settings_outlined, 'Settings', RouteName.settings),
                         ],
                       ),
                     ),
                     const SizedBox(height: 20),
                     OutlinedButton.icon(
                       onPressed: showLogoutDialog,
-                      icon: const Icon(Icons.logout_rounded, color: AppPalette.error),
+                      icon: Icon(Icons.logout_rounded, color: AppPalette.error),
                       label: Text('Logout',
                           style: appText(14, weight: FontWeight.w600, color: AppPalette.error)),
                       style: OutlinedButton.styleFrom(
@@ -90,7 +91,7 @@ class ProfileView extends StatelessWidget {
   Widget _link(IconData icon, String label, String route) => ListTile(
         leading: Icon(icon, color: AppPalette.secondary),
         title: Text(label, style: appText(14)),
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppPalette.textSecondary),
+        trailing: Icon(Icons.chevron_right_rounded, color: AppPalette.textSecondary),
         onTap: () => Get.toNamed(route),
       );
 }
@@ -103,7 +104,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppPalette.headerGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
@@ -113,12 +114,12 @@ class _Header extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                icon: Icon(Icons.arrow_back_rounded, color: AppPalette.textPrimary),
                 onPressed: () => Get.back(),
               ),
               Expanded(child: Text('My Profile', style: appText(18, weight: FontWeight.w600))),
               if (c.isLoading.value)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 16),
                   child: SizedBox(
                       width: 18,
@@ -193,7 +194,7 @@ class _MembershipCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: c.membershipProgress,
                 minHeight: 7,
-                backgroundColor: Colors.white12,
+                backgroundColor: AppPalette.track,
                 color: color,
               ),
             ),
@@ -232,7 +233,7 @@ class _InfoSection extends StatelessWidget {
           child: Column(
             children: [
               for (var i = 0; i < visible.length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: AppPalette.border),
+                if (i > 0) Divider(height: 1, color: AppPalette.border),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Row(

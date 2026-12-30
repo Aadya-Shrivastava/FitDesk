@@ -18,7 +18,7 @@ class SplashScreen extends GetView<Splashscreencontroller> {
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
+            children: [
               Text(
                 'FITDESK',
                 style: TextStyle(

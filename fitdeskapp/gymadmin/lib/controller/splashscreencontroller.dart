@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
-import 'package:gymadmin/widgets/localStorage/PrefConst.dart';
-import 'package:gymadmin/widgets/localStorage/localstorage.dart';
 import 'package:gymadmin/widgets/routes/page_constants.dart';
+import 'package:gymadmin/widgets/session.dart';
 
 class Splashscreencontroller extends GetxController {
 
@@ -12,22 +11,10 @@ class Splashscreencontroller extends GetxController {
   }
 
   Future<void> _navigate() async {
-    print("Splashscreencontroller initialized");
-
     // ⏳ Splash delay
     await Future.delayed(const Duration(seconds: 3));
 
-    // ✅ Read login status
-    final bool isLoggedIn =
-        await PrefManager().readValue(key: PrefConst.login) ?? false;
-
-    print("Login status: $isLoggedIn");
-
-    // ✅ Navigate based on login flag
-    if (isLoggedIn) {
-      Get.offNamed(RouteName.dashboard);
-    } else {
-      Get.offNamed(RouteName.signin);
-    }
+    // Each kind of account has its own home screen.
+    Get.offNamed(Session.mode?.home ?? RouteName.signin);
   }
 }

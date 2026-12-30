@@ -15,13 +15,13 @@ class EventTypeAddView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        leading: const BackButton(color: Colors.white),
-        backgroundColor: AppPalette.primary,
+        leading: BackButton(color: AppPalette.onBar),
+        backgroundColor: AppPalette.bar,
         title: Text(
           "Create Event Type",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
             fontSize: 18.sp,
           ),
         ),
@@ -30,7 +30,7 @@ class EventTypeAddView extends StatelessWidget {
           IconButton(
             tooltip: "Refresh",
             onPressed: controller.refreshList,
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: Icon(Icons.refresh, color: AppPalette.onBar),
           ),
         ],
       ),

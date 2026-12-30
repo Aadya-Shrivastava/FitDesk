@@ -11,11 +11,12 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import 'package:gymtrainee/Model/extramodels.dart';
+import 'package:gymtrainee/widgets/api_client.dart';
 import 'package:gymtrainee/widgets/date_calc.dart';
 import 'package:gymtrainee/widgets/localStorage/PrefConst.dart';
 
-/// Builds a fee receipt (or invoice, while unpaid) as a PDF from the data the
-/// fees API already returns, so no extra backend call is needed.
+/// Receipts are the gym's own PDF from the server. While nothing has been paid
+/// there is no receipt, so an invoice is built from the fee data instead.
 class FeeReceipt {
   FeeReceipt._();
 
@@ -61,13 +62,29 @@ class FeeReceipt {
 
   static Future<void> _run(FeeItem f, Future<void> Function(File) then) async {
     try {
-      final file = await _build(f);
+      final hasReceipt = f.id != null && (f.isPaid || f.isPartial);
+      final file = hasReceipt ? await _download(f) : await _build(f);
       await then(file);
     } catch (e) {
-      Get.snackbar('Could not create receipt', 'Please try again.\n$e',
+      Api.report('FeeReceipt', e);
+      Get.snackbar('Could not open the PDF',
+          e is ApiException ? e.message : 'Please try again.',
           snackPosition: SnackPosition.BOTTOM);
     }
   }
+
+  static Future<File> _download(FeeItem f) async {
+    final bytes = await Api.download('/trainee/fees/${f.id}/download');
+    if (!isPdf(bytes)) {
+      throw ApiException('The receipt is not ready yet. Please try again later.');
+    }
+    final dir = await getTemporaryDirectory();
+    final safe = _number(f).replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    return File('${dir.path}/Receipt_$safe.pdf').writeAsBytes(bytes, flush: true);
+  }
+
+  static bool isPdf(List<int> bytes) =>
+      bytes.length > 4 && String.fromCharCodes(bytes.take(4)) == '%PDF';
 
   static Future<File> _build(FeeItem f) async {
     final store = GetStorage();

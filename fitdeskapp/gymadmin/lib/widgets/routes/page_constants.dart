@@ -27,20 +27,39 @@ class RouteName {
         static const String profile = "/profile";
         static const String notifications = "/notifications";
 
+  // Trainer
+  static const String trainerHome = "/trainer-home";
+  static const String myMembers = "/my-members";
+  static const String myMember = "/my-member";
+  static const String memberProgress = "/member-progress";
+  static const String aiPlans = "/ai-plans";
+  static const String aiPlanCreate = "/ai-plan-create";
+  static const String aiPlanReview = "/ai-plan-review";
+  static const String checkin = "/checkin";
+  static const String checkinResult = "/checkin-result";
+  static const String myAttendance = "/my-attendance";
+  static const String myPay = "/my-pay";
 
+  // Gym owner
+  static const String enquiryQr = "/enquiry-qr";
+  static const String leads = "/leads";
+  static const String lead = "/lead";
+  static const String leadForm = "/lead-form";
+  static const String leadConvert = "/lead-convert";
+  static const String today = "/today";
+  static const String wallet = "/wallet";
+  static const String whatsappMessages = "/whatsapp-messages";
+  static const String branches = "/branches";
+  static const String branchQr = "/branch-qr";
+  static const String memberActions = "/member-actions";
 
+  // Gym owner and super admin
+  static const String broadcasts = "/broadcasts";
+  static const String broadcastForm = "/broadcast-form";
 
-
-
-
-
-
-
-
-
-
-
-
-
-  // Add other route names here
+  // Super admin
+  static const String adminHome = "/admin-home";
+  static const String adminGyms = "/admin-gyms";
+  static const String adminGym = "/admin-gym";
+  static const String adminWhatsapp = "/admin-whatsapp";
 }

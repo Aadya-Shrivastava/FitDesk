@@ -118,14 +118,14 @@ class _HeaderCard extends StatelessWidget {
       color: AppPalette.background,
       child: Stack(
         children: [
-          Container(
-            height: 165.h,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: AppPalette.headerGradient,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(18.r),
-                bottomRight: Radius.circular(18.r),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppPalette.headerGradient,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(18.r),
+                  bottomRight: Radius.circular(18.r),
+                ),
               ),
             ),
           ),
@@ -140,11 +140,11 @@ class _HeaderCard extends StatelessWidget {
                       width: 56.w,
                       height: 56.w,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.14),
+                        color: AppPalette.tint(0.14),
                         borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(color: Colors.white.withOpacity(0.25)),
+                        border: Border.all(color: AppPalette.tint(0.25)),
                       ),
-                      child: const Icon(Icons.fitness_center, color: Colors.white),
+                      child: Icon(Icons.fitness_center, color: AppPalette.textPrimary),
                     ),
                     SizedBox(width: 12.w),
                     Expanded(
@@ -158,7 +158,7 @@ class _HeaderCard extends StatelessWidget {
                             style: GoogleFonts.poppins(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppPalette.textPrimary,
                             ),
                           ),
                           SizedBox(height: 6.h),
@@ -182,7 +182,7 @@ class _HeaderCard extends StatelessWidget {
                       onPressed: onToggle,
                       icon: Icon(
                         showDetails ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                        color: Colors.white,
+                        color: AppPalette.textPrimary,
                       ),
                     ),
                   ],
@@ -216,21 +216,21 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: AppPalette.tint(0.12),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: AppPalette.tint(0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14.sp, color: Colors.white),
+          Icon(icon, size: 14.sp, color: AppPalette.textPrimary),
           SizedBox(width: 6.w),
           Text(
             text,
             style: GoogleFonts.poppins(
               fontSize: 11.sp,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppPalette.textPrimary,
             ),
           ),
         ],
@@ -250,9 +250,9 @@ class _StatPill extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 10.h),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.12),
+          color: AppPalette.tint(0.12),
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: Colors.white.withOpacity(0.2)),
+          border: Border.all(color: AppPalette.tint(0.2)),
         ),
         child: Column(
           children: [
@@ -261,7 +261,7 @@ class _StatPill extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: AppPalette.textPrimary,
               ),
             ),
             SizedBox(height: 2.h),
@@ -270,7 +270,7 @@ class _StatPill extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w400,
-                color: Colors.white.withOpacity(0.85),
+                color: AppPalette.textPrimary.withOpacity(0.85),
               ),
             ),
           ],

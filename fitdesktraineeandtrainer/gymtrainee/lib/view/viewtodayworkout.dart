@@ -20,7 +20,8 @@ class ViewTodayWorkout extends StatelessWidget {
       backgroundColor: AppPalette.background,
       appBar: simpleAppBar('Today\'s Workout'),
       body: Obx(() {
-        if (c.isLoading.value) return const LoadingView();
+        // Keep the plan on screen while it is being refreshed.
+        if (c.isLoading.value && c.workouts.isEmpty) return const LoadingView();
 
         if (c.error.value.isNotEmpty) {
           return ErrorView(message: c.error.value, onRetry: c.fetchWorkouts);
@@ -40,9 +41,25 @@ class ViewTodayWorkout extends StatelessWidget {
         final activities = w.activities ?? <Activities>[];
         final grouped = c.groupByDay(activities);
 
-        return SingleChildScrollView(
+        return RefreshIndicator(
+          color: AppPalette.secondary,
+          onRefresh: c.fetchWorkouts,
+          child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
+              if (c.workouts.length > 1)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: PlanPicker(
+                    labels: [
+                      for (final x in c.workouts)
+                        '${fmtDate(x.startDate, pattern: 'dd MMM')} – ${fmtDate(x.endDate, pattern: 'dd MMM')}'
+                    ],
+                    selected: c.workouts.indexOf(w),
+                    onPick: (i) => c.select(c.workouts[i]),
+                  ),
+                ),
               _HeaderCard(
                 assignedTo: '${c.safe(w.assignedTo?.type)}',
                 startDate: c.safe(w.startDate),
@@ -99,6 +116,7 @@ class ViewTodayWorkout extends StatelessWidget {
               ),
             ],
           ),
+          ),
         );
       }),
     );
@@ -127,15 +145,14 @@ class _HeaderCard extends StatelessWidget {
       color: AppPalette.background,
       child: Stack(
         children: [
-          // ✅ FIX: Increased height (was 160.h) + gives room on small phones
-          Container(
-            height: 200.h,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: AppPalette.headerGradient,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(18.r),
-                bottomRight: Radius.circular(18.r),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppPalette.headerGradient,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(18.r),
+                  bottomRight: Radius.circular(18.r),
+                ),
               ),
             ),
           ),
@@ -148,11 +165,11 @@ class _HeaderCard extends StatelessWidget {
                   width: 56.w,
                   height: 56.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.14),
+                    color: AppPalette.tint(0.14),
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: Colors.white.withOpacity(0.25)),
+                    border: Border.all(color: AppPalette.tint(0.25)),
                   ),
-                  child: const Icon(Icons.bolt, color: Colors.white),
+                  child: Icon(Icons.bolt, color: AppPalette.textPrimary),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
@@ -163,7 +180,7 @@ class _HeaderCard extends StatelessWidget {
                         'Assigned To',
                         style: GoogleFonts.poppins(
                           fontSize: 11.sp,
-                          color: Colors.white.withOpacity(0.85),
+                          color: AppPalette.textPrimary.withOpacity(0.85),
                         ),
                       ),
                       SizedBox(height: 2.h),
@@ -174,7 +191,7 @@ class _HeaderCard extends StatelessWidget {
                         style: GoogleFonts.poppins(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppPalette.textPrimary,
                         ),
                       ),
                       SizedBox(height: 10.h),
@@ -197,7 +214,7 @@ class _HeaderCard extends StatelessWidget {
                     showDetails
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: Colors.white,
+                    color: AppPalette.textPrimary,
                   ),
                 ),
               ],
@@ -220,21 +237,21 @@ class _Pill extends StatelessWidget {
       // ✅ Small padding tweak makes it safer on tiny screens
       padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: AppPalette.tint(0.12),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: AppPalette.tint(0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14.sp, color: Colors.white),
+          Icon(icon, size: 14.sp, color: AppPalette.textPrimary),
           SizedBox(width: 6.w),
           Text(
             text,
             style: GoogleFonts.poppins(
               fontSize: 11.sp,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppPalette.textPrimary,
             ),
           ),
         ],
@@ -337,7 +354,7 @@ class _ActivityRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: 10.w),
-          _Metric(text: '$weight kg', label: 'Wt'),
+          _Metric(text: weightLabel(weight), label: 'Wt'),
           SizedBox(width: 8.w),
           _Metric(text: sets, label: 'Sets'),
           SizedBox(width: 8.w),
@@ -350,6 +367,15 @@ class _ActivityRow extends StatelessWidget {
   }
 }
 
+/// "20" -> "20 kg", "Bodyweight" stays, nothing or 0 -> "-"
+String weightLabel(String? raw) {
+  final v = (raw ?? '').trim();
+  final n = double.tryParse(v);
+  if (n == null) return v.isEmpty ? '-' : v;
+  if (n == 0) return '-';
+  return '${n % 1 == 0 ? n.toStringAsFixed(0) : n} kg';
+}
+
 class _Metric extends StatelessWidget {
   const _Metric({required this.text, required this.label});
   final String text;
@@ -357,10 +383,16 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return ConstrainedBox(
+      // Plans can hold text such as "60-90 seconds"; wrap instead of overflowing.
+      constraints: BoxConstraints(maxWidth: 62.w),
+      child: Column(
       children: [
         Text(
           text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: GoogleFonts.poppins(
             fontSize: 11.sp,
             fontWeight: FontWeight.w700,
@@ -375,6 +407,7 @@ class _Metric extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

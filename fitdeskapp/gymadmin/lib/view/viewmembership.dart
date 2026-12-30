@@ -18,20 +18,20 @@ class MembershipViewPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        leading: const BackButton(color: Colors.white),
+        leading: BackButton(color: AppPalette.onBar),
         title: Text(
           "Membership List",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
         actions: [
           IconButton(
             onPressed: controller.refreshList,
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: Icon(Icons.refresh, color: AppPalette.onBar),
           ),
         ],
       ),

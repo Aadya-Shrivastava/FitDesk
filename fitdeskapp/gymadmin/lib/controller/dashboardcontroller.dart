@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:gymadmin/widgets/localStorage/PrefConst.dart';
 import 'package:gymadmin/widgets/localStorage/localstorage.dart';
+import 'package:gymadmin/widgets/session.dart';
 
 // ✅ import your dashboard model
 // import 'package:gymadmin/models/dashboardmodel.dart';
@@ -81,8 +82,7 @@ var name = ''.obs;
         _applyDashboard(dash);
       } else if (res.statusCode == 401) {
         // Token invalid/expired
-        await PrefManager().writeValue(key: PrefConst.login, value: false);
-        await PrefManager().writeValue(key: PrefConst.token, value: "");
+        await Session.clear();
         Get.offAllNamed(RouteName.signin);
       } else {
         Get.snackbar("Error", dash.message ?? "Failed to load dashboard");

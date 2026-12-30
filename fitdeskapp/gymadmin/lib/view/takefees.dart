@@ -20,24 +20,24 @@ class Takefees extends GetView<Takefeescontroller> {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
         title: Text(
           "Fees Dashboard",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
         centerTitle: true,
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         actions: [
           Container(
             height: 40,
             margin: const EdgeInsets.only(right: 8),
             child: ElevatedButton(
               onPressed: () => Get.toNamed(RouteName.createfees),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
               child: Text(
                 "Create Fees",
                 style: GoogleFonts.poppins(
@@ -172,7 +172,7 @@ class _MetricCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800)),
+                  Text(title, style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
                 ],
@@ -304,9 +304,9 @@ class _MobileFilters extends GetView<Takefeescontroller> {
           initiallyExpanded: false,
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-          title: const Text("Filters", style: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary)),
+          title: Text("Filters", style: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary)),
           subtitle: const Text("Tap to refine results", style: TextStyle(fontWeight: FontWeight.w600)),
-          leading: const Icon(Icons.tune, color: AppPalette.secondary),
+          leading: Icon(Icons.tune, color: AppPalette.secondary),
           children: [
             _DropdownField(
               label: "Member",
@@ -568,7 +568,7 @@ class _GhostBtn extends StatelessWidget {
         label: Text(text),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppPalette.secondary,
-          side: const BorderSide(color: AppPalette.border),
+          side: BorderSide(color: AppPalette.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
@@ -628,7 +628,7 @@ class _DesktopTable extends GetView<Takefeescontroller> {
               dataRowMinHeight: 60,
               dataRowMaxHeight: 64,
               columnSpacing: 24,
-              headingTextStyle: const TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary),
+              headingTextStyle: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary),
               columns: const [
                 DataColumn(label: Text("Invoice")),
                 DataColumn(label: Text("Member")),
@@ -716,7 +716,7 @@ class _MobileList extends GetView<Takefeescontroller> {
                 children: [
                   Expanded(
                     child: Text(inv.invoiceNo,
-                        style: const TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary)),
+                        style: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary)),
                   ),
                   _StatusPill(status: inv.status),
                 ],
@@ -766,7 +766,7 @@ class _MobileList extends GetView<Takefeescontroller> {
         children: [
           SizedBox(
             width: 82,
-            child: Text(k, style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700)),
+            child: Text(k, style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700)),
           ),
           Expanded(child: Text(v, style: const TextStyle(fontWeight: FontWeight.w800))),
         ],
@@ -855,7 +855,7 @@ class _ErrorBox extends StatelessWidget {
         children: [
           const Text("Failed to load", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           const SizedBox(height: 8),
-          Text(message, style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w600)),
+          Text(message, style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           ElevatedButton.icon(
             onPressed: onRetry,

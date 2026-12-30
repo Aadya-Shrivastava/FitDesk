@@ -18,15 +18,15 @@ class AttendanceView extends StatelessWidget {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
         title: Text(
           "Bulk Attendance",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
         actions: [
@@ -37,7 +37,7 @@ class AttendanceView extends StatelessWidget {
               width: 160.w,
               child: ElevatedButton(
                 onPressed: () => Get.toNamed(RouteName.viewattendance),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
                 child: Text(
                   "View Attendance",
                   style: TextStyle(fontSize: 15.sp, color: AppPalette.primary),

@@ -60,7 +60,7 @@ class Payfees extends GetView<Payfeescontroller> {
                     SliverToBoxAdapter(
                       child: Container(
                         color: AppPalette.surface,
-                        child: const TabBar(
+                        child: TabBar(
                           labelColor: AppPalette.secondary,
                           unselectedLabelColor: AppPalette.textSecondary,
                           indicatorColor: AppPalette.secondary,
@@ -192,7 +192,7 @@ class _HeroHeader extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppPalette.surface,
         border: Border(
           bottom: BorderSide(color: AppPalette.border),
@@ -214,7 +214,7 @@ class _HeroHeader extends StatelessWidget {
                     color: AppPalette.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.arrow_back, color: AppPalette.secondary),
+                  child: Icon(Icons.arrow_back, color: AppPalette.secondary),
                 ),
               ),
               const SizedBox(width: 12),
@@ -226,7 +226,7 @@ class _HeroHeader extends StatelessWidget {
                       member,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
                         color: AppPalette.secondary,
@@ -235,7 +235,7 @@ class _HeroHeader extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       "Invoice • $invoice",
-                      style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -323,7 +323,7 @@ class _StatChip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800)),
+                Text(label, style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
               ],
@@ -405,7 +405,7 @@ class _DetailsTab extends GetView<Payfeescontroller> {
             ),
             child: Text(
               (d.notes ?? "").toString().trim().isEmpty ? "No notes available." : (d.notes ?? "").toString(),
-              style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700),
+              style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -462,7 +462,7 @@ class _PaymentsTab extends GetView<Payfeescontroller> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppPalette.border),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.receipt_long_outlined, color: AppPalette.textSecondary),
                   SizedBox(width: 10),
@@ -499,7 +499,7 @@ class _PaymentsTab extends GetView<Payfeescontroller> {
                           color: AppPalette.secondary.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.payments_outlined, color: AppPalette.secondary, size: 20),
+                        child: Icon(Icons.payments_outlined, color: AppPalette.secondary, size: 20),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -507,10 +507,10 @@ class _PaymentsTab extends GetView<Payfeescontroller> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text("Payment #${i + 1}",
-                                style: const TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary)),
+                                style: TextStyle(fontWeight: FontWeight.w900, color: AppPalette.secondary)),
                             const SizedBox(height: 8),
                             if (keys.isEmpty)
-                              const Text("No fields from API.",
+                              Text("No fields from API.",
                                   style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700))
                             else
                               Wrap(
@@ -550,13 +550,13 @@ class _CollectPaymentPanel extends GetView<Payfeescontroller> {
           // panel header
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppPalette.surface,
               border: Border(bottom: BorderSide(color: AppPalette.border)),
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text("Collect Payment",
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppPalette.secondary)),
                 ),
@@ -609,7 +609,7 @@ class _CollectPaymentPanel extends GetView<Payfeescontroller> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       needsRef ? "Required for non-cash payments." : "Optional for cash payments.",
-                      style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700, fontSize: 12),
+                      style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w700, fontSize: 12),
                     ),
                   );
                 }),
@@ -639,7 +639,7 @@ class _CollectPaymentPanel extends GetView<Payfeescontroller> {
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        side: const BorderSide(color: AppPalette.border),
+                        side: BorderSide(color: AppPalette.border),
                       ),
                       child: const Text("Close"),
                     ),
@@ -670,14 +670,14 @@ class _CollectPaymentPanel extends GetView<Payfeescontroller> {
               color: AppPalette.secondary.withOpacity(0.08),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.payments_outlined, color: AppPalette.secondary),
+            child: Icon(Icons.payments_outlined, color: AppPalette.secondary),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Amount Due", style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800)),
+                Text("Amount Due", style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 Text(amountDue, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               ],
@@ -719,11 +719,11 @@ InputDecoration _inputDecoration({String? hint, String? prefix}) {
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: AppPalette.border),
+      borderSide: BorderSide(color: AppPalette.border),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: AppPalette.secondary, width: 1.2),
+      borderSide: BorderSide(color: AppPalette.secondary, width: 1.2),
     ),
   );
 }
@@ -734,7 +734,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppPalette.secondary));
+    return Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppPalette.secondary));
   }
 }
 
@@ -782,7 +782,7 @@ class _DefinitionGrid extends StatelessWidget {
                     it.k,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800, fontSize: 10),
+                    style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800, fontSize: 10),
                   ),
                   const SizedBox(height: 3),
                   Text(
@@ -819,7 +819,7 @@ class _MiniTag extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800, fontSize: 12)),
+          Text(label, style: TextStyle(color: AppPalette.textSecondary, fontWeight: FontWeight.w800, fontSize: 12)),
           const SizedBox(height: 4),
           Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900)),
         ],
@@ -871,7 +871,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 10),
             const Text("Something went wrong", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppPalette.textSecondary)),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppPalette.textSecondary)),
             const SizedBox(height: 14),
             Row(
               children: [

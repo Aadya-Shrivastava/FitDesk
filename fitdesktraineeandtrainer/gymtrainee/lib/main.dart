@@ -2,25 +2,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/get_instance.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'package:gymtrainee/Bindings/splashbinding.dart';
 import 'package:gymtrainee/theme/app_palette.dart';
+import 'package:gymtrainee/widgets/push/push_service.dart';
 import 'package:gymtrainee/widgets/routes/page_constants.dart';
 import 'package:gymtrainee/widgets/routes/page_routes.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
+  PushService.init(); // not awaited: the app must not wait for Firebase
 
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  static bool get _phoneIsDark =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+
+  @override
+  void initState() {
+    super.initState();
+    AppPalette.isDark = _phoneIsDark;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The phone switched between light and dark while the app is open.
+  @override
+  void didChangePlatformBrightness() {
+    if (AppPalette.isDark == _phoneIsDark) return;
+    setState(() => AppPalette.isDark = _phoneIsDark);
+    // AppPalette is not an InheritedWidget, so open screens are rebuilt here.
+    Get.forceAppUpdate();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,60 +61,12 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'FitDesk Admin',
-          theme: ThemeData(
-            brightness: Brightness.dark,
-            useMaterial3: true,
-            scaffoldBackgroundColor: AppPalette.background,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppPalette.primary,
-              brightness: Brightness.dark,
-              primary: AppPalette.primary,
-              secondary: AppPalette.secondary,
-              surface: AppPalette.surface,
-              onPrimary: AppPalette.textPrimary,
-              onSurface: AppPalette.textPrimary,
-              error: AppPalette.error,
-            ),
-            cardColor: AppPalette.surface,
-            dividerColor: AppPalette.border,
-            iconTheme: const IconThemeData(color: AppPalette.textPrimary),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: AppPalette.background,
-              foregroundColor: AppPalette.textPrimary,
-              elevation: 0,
-              centerTitle: true,
-            ),
-            drawerTheme: const DrawerThemeData(
-              backgroundColor: AppPalette.surface,
-            ),
-            inputDecorationTheme: InputDecorationTheme(
-              filled: true,
-              fillColor: AppPalette.surface,
-              hintStyle: const TextStyle(color: AppPalette.textSecondary),
-              labelStyle: const TextStyle(color: AppPalette.textSecondary),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppPalette.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: AppPalette.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: AppPalette.secondary,
-                  width: 1.5,
-                ),
-              ),
-            ),
-            elevatedButtonTheme: ElevatedButtonThemeData(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppPalette.primary,
-                foregroundColor: AppPalette.textPrimary,
-              ),
-            ),
+          title: 'FitDesk',
+          theme: AppPalette.theme,
+          // For screens without an app bar; app bars set the same style.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppPalette.overlayStyle,
+            child: child!,
           ),
           initialBinding: Splashscreenbinding(),
           initialRoute: RouteName.splash_screen,

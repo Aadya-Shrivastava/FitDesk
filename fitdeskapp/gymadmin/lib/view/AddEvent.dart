@@ -16,24 +16,24 @@ class EventAddView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: AppPalette.onBar),
           onPressed: () => Get.back(),
         ),
         title: Text(
           "Create Event",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
         actions: [
           // IconButton(
           //   tooltip: "Refresh Event Types",
           //   onPressed: controller.fetchEventTypes,
-          //   icon: const Icon(Icons.refresh, color: Colors.white),
+          //   icon: const Icon(Icons.refresh, color: AppPalette.onBar),
           // ),
           Padding(
             padding: EdgeInsets.only(right: 10.w),
@@ -42,7 +42,7 @@ class EventAddView extends StatelessWidget {
               width: 150.w,
               child: ElevatedButton(
                 onPressed: () => Get.toNamed(RouteName.viewevent),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
                 child: Text("View Events", style: TextStyle(fontSize: 14.sp, color: AppPalette.primary)),
               ),
             ),

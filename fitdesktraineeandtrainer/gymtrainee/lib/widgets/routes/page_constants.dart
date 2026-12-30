@@ -26,24 +26,13 @@ class RouteName {
   static const String payfees = "/payfees";
     static const String createfees = "/createfees";
         static const String Attendance = "/Attendance";
-        
 
-        static const String register = "/register";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // Add other route names here
+  static const String register = "/register";
+  static const String checkinResult = "/checkin-result";
+  static const String membership = "/membership";
+  static const String upiPayment = "/upi-payment";
+  static const String progress = "/progress";
+  static const String progressCompare = "/progress-compare";
+  static const String nutrition = "/nutrition";
+  static const String settings = "/settings";
 }

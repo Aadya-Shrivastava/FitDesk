@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:gymtrainee/Model/membershipmodel.dart';
 import 'package:gymtrainee/theme/app_palette.dart';
 
 /// Small shared building blocks for the trainee screens.
 
 TextStyle appText(double size,
-        {FontWeight weight = FontWeight.w400, Color color = AppPalette.textPrimary}) =>
-    GoogleFonts.poppins(fontSize: size, fontWeight: weight, color: color);
+        {FontWeight weight = FontWeight.w400, Color? color}) =>
+    GoogleFonts.poppins(
+        fontSize: size, fontWeight: weight, color: color ?? AppPalette.textPrimary);
+
+/// Text of a choice chip: the selected one is filled with purple.
+TextStyle chipText(bool selected) => appText(12.5,
+    weight: FontWeight.w500, color: selected ? AppPalette.onPrimary : AppPalette.textPrimary);
 
 AppBar simpleAppBar(String title, {List<Widget>? actions}) => AppBar(
       title: Text(title, style: appText(18, weight: FontWeight.w600)),
       centerTitle: false,
       backgroundColor: AppPalette.background,
-      foregroundColor: Colors.white,
+      foregroundColor: AppPalette.textPrimary,
       elevation: 0,
       flexibleSpace: Container(
-        decoration: const BoxDecoration(gradient: AppPalette.headerGradient),
+        decoration: BoxDecoration(gradient: AppPalette.headerGradient),
       ),
       actions: actions,
     );
@@ -45,6 +51,7 @@ class AppCard extends StatelessWidget {
           gradient: gradient,
           borderRadius: radius,
           border: Border.all(color: AppPalette.border),
+          boxShadow: AppPalette.cardShadow,
         ),
         child: InkWell(
           borderRadius: radius,
@@ -103,6 +110,128 @@ class IconBadge extends StatelessWidget {
   }
 }
 
+/// Full-width main button. Shows progress and ignores further taps while the
+/// future returned by [onPressed] is running, or while [busy] is true.
+class BusyButton extends StatefulWidget {
+  final String label;
+  final IconData? icon;
+  final dynamic Function()? onPressed;
+  final bool busy;
+  const BusyButton(
+      {super.key, required this.label, required this.onPressed, this.icon, this.busy = false});
+
+  @override
+  State<BusyButton> createState() => _BusyButtonState();
+}
+
+class _BusyButtonState extends State<BusyButton> {
+  bool _running = false;
+
+  Future<void> _run() async {
+    final result = widget.onPressed!();
+    if (result is! Future) return;
+    setState(() => _running = true);
+    try {
+      await result;
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = _running || widget.busy;
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: busy || widget.onPressed == null ? null : _run,
+        style: ElevatedButton.styleFrom(
+          disabledBackgroundColor: AppPalette.primary.withValues(alpha: 0.45),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: busy
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.onPrimary),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 19),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(widget.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: appText(14.5, weight: FontWeight.w600, color: AppPalette.onPrimary)),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Chips to switch between several plans.
+class PlanPicker extends StatelessWidget {
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onPick;
+  const PlanPicker(
+      {super.key, required this.labels, required this.selected, required this.onPick});
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final (i, label) in labels.indexed)
+            ChoiceChip(
+              label: Text(label, style: chipText(i == selected)),
+              selected: i == selected,
+              showCheckmark: false,
+              selectedColor: AppPalette.primary,
+              backgroundColor: AppPalette.surface,
+              side: BorderSide(color: AppPalette.border),
+              onSelected: (_) => onPick(i),
+            ),
+        ],
+      );
+}
+
+/// Slim error row for a part of a screen that still has other content.
+class InlineError extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  const InlineError({super.key, required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: AppPalette.error, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(message, style: appText(12, color: AppPalette.textSecondary))),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
+      ),
+    );
+  }
+}
+
+/// Green = active, amber = ending soon or frozen, red = expired or none.
+Color membershipColor(MembershipInfo m) => m.isExpired || m.isNone
+    ? AppPalette.error
+    : m.endsSoon || m.isFrozen
+        ? AppPalette.warning
+        : AppPalette.success;
+
 /// Circle avatar from a network photo, falling back to initials.
 class UserAvatar extends StatelessWidget {
   final String url;
@@ -116,7 +245,7 @@ class UserAvatar extends StatelessWidget {
       color: AppPalette.accent,
       alignment: Alignment.center,
       child: Text(initials,
-          style: appText(size * 0.38, weight: FontWeight.w700)),
+          style: appText(size * 0.38, weight: FontWeight.w700, color: AppPalette.onPrimary)),
     );
     return Container(
       width: size,

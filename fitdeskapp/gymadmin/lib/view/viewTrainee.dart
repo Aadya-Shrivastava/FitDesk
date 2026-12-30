@@ -6,7 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:gymadmin/controller/viewtraineecontroller.dart';
 import 'package:gymadmin/Model/traineemodel.dart';
 import 'package:gymadmin/theme/app_palette.dart';
+import 'package:gymadmin/Model/ownermodel.dart';
 import 'package:gymadmin/widgets/date_calc.dart';
+import 'package:gymadmin/widgets/routes/page_constants.dart';
 
 class TraineeViewPage extends StatelessWidget {
   final TraineeListController controller = Get.put(TraineeListController());
@@ -18,8 +20,8 @@ class TraineeViewPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text("Members", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-        backgroundColor: AppPalette.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppPalette.bar,
+        foregroundColor: AppPalette.onBar,
         actions: [
           IconButton(
             onPressed: controller.refreshList,
@@ -92,6 +94,11 @@ class TraineeViewPage extends StatelessWidget {
                   Get.to(() => _ImagePreview(url: url, title: t.name ?? "Profile"));
                 },
                 onViewDetails: () => _showTraineeDetails(t),
+                onMembership: t.id == null
+                    ? null
+                    : () => Get.toNamed(RouteName.memberActions,
+                        arguments: Person.fromJson(
+                            {'id': t.id, 'name': t.name, 'phone': t.phoneNumber})),
               );
             },
           ),
@@ -186,6 +193,7 @@ class _TraineeCard extends StatelessWidget {
   final VoidCallback onShareDoc;
   final VoidCallback onViewProfile;
   final VoidCallback onViewDetails;
+  final VoidCallback? onMembership;
 
   const _TraineeCard({
     required this.name,
@@ -204,6 +212,7 @@ class _TraineeCard extends StatelessWidget {
     required this.onShareDoc,
     required this.onViewProfile,
     required this.onViewDetails,
+    required this.onMembership,
   });
 
   @override
@@ -263,12 +272,20 @@ class _TraineeCard extends StatelessWidget {
             _InfoRow(label: "Address", value: address),
 
             const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: onViewDetails,
-              icon: const Icon(Icons.info_outline),
-              label: Text("View Details",
-                  style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
-            ),
+            Wrap(spacing: 10, children: [
+              OutlinedButton.icon(
+                onPressed: onViewDetails,
+                icon: const Icon(Icons.info_outline),
+                label: Text("View Details",
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+              ),
+              OutlinedButton.icon(
+                onPressed: onMembership,
+                icon: const Icon(Icons.card_membership),
+                label: Text("Membership",
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+              ),
+            ]),
 
             const SizedBox(height: 12),
             Divider(color: AppPalette.border, height: 1),
@@ -411,7 +428,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.people_outline, size: 60, color: AppPalette.textSecondary),
+          Icon(Icons.people_outline, size: 60, color: AppPalette.textSecondary),
           const SizedBox(height: 10),
           Text("No Member found",
               style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
@@ -477,8 +494,8 @@ class _ImagePreview extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title, style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-        backgroundColor: AppPalette.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppPalette.bar,
+        foregroundColor: AppPalette.onBar,
       ),
       backgroundColor: Colors.black,
       body: Center(

@@ -202,13 +202,13 @@ var  token = "".obs;
   }
 
   Future<void> pickDocument() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
     );
-    if (result == null || result.files.single.path == null) return;
+    if (result == null || result.path == null) return;
 
-    final file = File(result.files.single.path!);
+    final file = File(result.path!);
 
     // 5MB limit
     final bytes = await file.length();

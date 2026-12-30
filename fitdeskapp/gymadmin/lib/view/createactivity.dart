@@ -17,13 +17,13 @@ class ActivityAddView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.background,
       appBar: AppBar(
-        leading: const BackButton(color: Colors.white),
-        backgroundColor: AppPalette.primary,
+        leading: BackButton(color: AppPalette.onBar),
+        backgroundColor: AppPalette.bar,
         title: Text(
           "Create Workout Activity",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
             fontSize: 20.sp,
           ),
         ),
@@ -31,7 +31,7 @@ class ActivityAddView extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: controller.refreshList,
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: Icon(Icons.refresh, color: AppPalette.onBar),
           ),
         ],
       ),

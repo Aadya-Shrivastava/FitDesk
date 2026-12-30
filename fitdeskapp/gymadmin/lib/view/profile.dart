@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gymadmin/theme/app_palette.dart';
 import 'package:gymadmin/widgets/localStorage/PrefConst.dart';
 import 'package:gymadmin/widgets/localStorage/localstorage.dart';
-import 'package:gymadmin/widgets/routes/page_constants.dart';
+import 'package:gymadmin/widgets/logout.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -61,7 +60,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 14),
               Center(
                 child: Text(
-                  name.trim().isEmpty ? "Gym Owner" : name.trim(),
+                  name.trim().isEmpty ? "FitDesk" : name.trim(),
                   style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w800, color: AppPalette.textPrimary),
                 ),
               ),
@@ -73,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () => _confirmLogout(context),
+                  onPressed: confirmLogout,
                   icon: const Icon(Icons.logout, color: Colors.white),
                   label: Text("Logout", style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: Colors.white)),
                   style: ElevatedButton.styleFrom(
@@ -86,30 +85,6 @@ class ProfileScreen extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
-  }
-
-  void _confirmLogout(BuildContext context) {
-    Get.dialog(
-      AlertDialog(
-        title: const Text('Logout Confirmation'),
-        content: const Text('Are you sure you want to log out?'),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            onPressed: () async {
-              Get.offAllNamed(RouteName.signin);
-              await PrefManager().writeValue(key: PrefConst.login, value: false);
-              await PrefManager().clearPref(key: PrefConst.token);
-            },
-            child: const Text('Logout'),
-          ),
-        ],
       ),
     );
   }

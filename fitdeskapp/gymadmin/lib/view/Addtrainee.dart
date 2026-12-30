@@ -73,22 +73,22 @@ class TraineeAddView extends StatelessWidget {
       appBar: AppBar(
         leading: GestureDetector(
           onTap: () => Get.back(),
-          child: const Icon(Icons.arrow_back, color: Colors.white),
+          child: Icon(Icons.arrow_back, color: AppPalette.onBar),
         ),
         title: Text(
           "Add Member",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppPalette.onBar,
           ),
         ),
         centerTitle: true,
-        backgroundColor: AppPalette.primary,
+        backgroundColor: AppPalette.bar,
         actions: [
           // IconButton(
           //   tooltip: "Reload dropdowns",
           //   onPressed: () => controller.fetchAllDropdowns(),
-          //   icon: const Icon(Icons.refresh, color: Colors.white),
+          //   icon: const Icon(Icons.refresh, color: AppPalette.onBar),
           // ),
           Container(
             height: 40.h,
@@ -96,7 +96,7 @@ class TraineeAddView extends StatelessWidget {
             margin: EdgeInsets.only(right: 8.w),
             child: ElevatedButton(
               onPressed: () => Get.toNamed(RouteName.viewtrainee),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(backgroundColor: AppPalette.barButton),
               child: Text("View Member", style: TextStyle(fontSize: 14.sp, color: AppPalette.primary)),
             ),
           ),
@@ -227,7 +227,7 @@ class TraineeAddView extends StatelessWidget {
                 labelText: "Age",
                 helperText: "Calculated automatically from date of birth",
                 prefixIcon: const Icon(Icons.cake, color: AppPalette.primary),
-                suffixIcon: const Icon(Icons.auto_awesome, color: AppPalette.secondary, size: 18),
+                suffixIcon: Icon(Icons.auto_awesome, color: AppPalette.secondary, size: 18),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r)),
                 filled: true,
                 fillColor: AppPalette.surface,
@@ -344,12 +344,12 @@ class TraineeAddView extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.event_available, color: AppPalette.secondary),
+                      Icon(Icons.event_available, color: AppPalette.secondary),
                       SizedBox(width: 10.w),
                       Expanded(
                         child: Text(
                           "Membership expires on ${controller.membershipExpiryText.value}",
-                          style: const TextStyle(color: AppPalette.textPrimary),
+                          style: TextStyle(color: AppPalette.textPrimary),
                         ),
                       ),
                     ],

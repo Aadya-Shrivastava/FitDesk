@@ -45,5 +45,18 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>FitDesk uses the camera to scan your gym's check-in QR and to take progress photos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>FitDesk uses your location to confirm you are at the gym when you check in.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FitDesk lets you pick a progress photo from your library.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>upi</string>
+		<string>tez</string>
+		<string>phonepe</string>
+		<string>paytmmp</string>
+	</array>
 </dict>
 </plist>
